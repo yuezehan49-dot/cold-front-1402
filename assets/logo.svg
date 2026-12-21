@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="cfTitle cfDesc">
+  <title id="cfTitle">末日囤货 · Cold Front 1402</title>
+  <desc id="cfDesc">寒潮双幕生存标志：六向雪花、1402 门牌与囤货提袋。深色徽章可放在 GitHub 浅色或深色背景上。</desc>
+  <defs>
+    <linearGradient id="cfBadge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17344d"/>
+      <stop offset="1" stop-color="#0a1520"/>
+    </linearGradient>
+    <linearGradient id="cfIce" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2fbff"/>
+      <stop offset="1" stop-color="#8fd4f2"/>
+    </linearGradient>
+    <linearGradient id="cfEmber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb067"/>
+      <stop offset="1" stop-color="#ef4029"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#cfBadge)"/>
+  <rect x="16" y="16" width="480" height="480" rx="84" fill="none" stroke="#b7edff" stroke-opacity="0.42" stroke-width="7"/>
+  <g fill="none" stroke="url(#cfIce)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 70v168"/>
+    <path d="M172 118l168 92"/>
+    <path d="M340 118L172 210"/>
+    <path d="M214 88l42 40 42-40"/>
+    <path d="M214 220l42-40 42 40"/>
+    <path d="M154 150l26 10-10 26"/>
+    <path d="M358 150l-26 10 10 26"/>
+    <path d="M154 178l26-10-10-26"/>
+    <path d="M358 178l-26-10 10-26"/>
+  </g>
+  <circle cx="256" cy="154" r="20" fill="url(#cfEmber)"/>
+  <text x="256" y="318" text-anchor="middle" fill="#f4f1e7" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="88" font-weight="700" letter-spacing="10">1402</text>
+  <g fill="none" stroke="#f4f1e7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M186 378h140l-14 46H200z"/>
+    <path d="M220 378c0-22 16-36 36-36s36 14 36 36"/>
+  </g>
+  <path d="M214 400h84" stroke="#8fd4f2" stroke-width="7" stroke-linecap="round"/>
+  <text x="256" y="470" text-anchor="middle" fill="#9fd8f0" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="28" font-weight="700" letter-spacing="7">COLD FRONT</text>
+</svg>
