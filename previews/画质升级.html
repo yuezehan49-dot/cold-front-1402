@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>末日囤货 · 重生　/　1.5 实机画质对比</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1013;color:#ebeae0;margin:0;padding:0 4vw 32px;font:15px/1.65 -apple-system,"PingFang SC",sans-serif;--muted:#a7b7be;--warm:#f7c782}
+main{max-width:1400px;margin:auto}header,footer,.links,nav{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}header,footer{justify-content:space-between}header{padding:24px 0 16px;border-bottom:1px solid #364449}h1{font-size:clamp(21px,2.1vw,30px);margin:0 0 3px}small{font-size:13px;color:var(--muted)}a,button{color:inherit;font:inherit;text-decoration:none;cursor:pointer}a:hover,button:hover{color:var(--warm)}header a{padding:7px 18px;color:var(--warm);border:1px solid #9e7747}nav{margin:14px 0}button{background:transparent;border:0;padding:3px 0;color:var(--muted);border-bottom:2px solid transparent}button[aria-pressed=true]{color:var(--warm);border-color:#ee633d}
+figure{position:relative;margin:0;aspect-ratio:1.6;overflow:hidden;background:#030507;--cut:34%}figure img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;pointer-events:none}#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}#line{position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:#fdf9e8;pointer-events:none;box-shadow:0 0 8px #000b}#line:after{content:'‹  ›';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);text-align:center;font:bold 22px/40px Arial;width:40px;border-radius:100%;color:#222d31;background:#fffcee;box-shadow:0 1px 7px #0007}
+input{position:absolute;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}figure:focus-within{outline:2px solid var(--warm)}.tag{position:absolute;top:14px;padding:3px 11px;background:#0b1013df;pointer-events:none;font-size:13px}#left{left:14px}#right{right:14px;color:var(--warm)}
+footer{padding:12px 0 17px}footer p{margin:0}button.reset{font-size:14px}footer a{color:var(--warm)}.note{color:var(--muted);font-size:13px}.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.gallery img{width:100%;display:block;margin-bottom:7px}h2{font-size:18px;font-weight:600;border-top:1px solid #354247;padding-top:16px;margin-top:24px}@media(max-width:800px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:8px 16px;font-size:14px}.tag{font-size:11px;top:7px}footer{font-size:14px}}
+</style>
+</head>
+<body><main>
+<header><div><h1>末日囤货 · 重生</h1><small>1.5　/　实机画质对比　　拖动分界线查看升级前后</small></div><a href="../dist/末日囤货.html">启动离线版　↗</a></header>
+<nav aria-label="场景"></nav>
+<figure><img id="now" alt="升级后"><img id="old" alt="升级前"><div id="line"></div><span class="tag" id="left">升级前</span><span class="tag" id="right">1.5 版</span><input type="range" min="0" max="100" value="34" aria-label="旧版画面所占比例"></figure>
+<footer><p></p><div class="links"><button class="reset">前后对比</button><button id="only">只看新版</button><a id="full" target="_blank" rel="noopener">原图 ↗</a></div></footer>
+<div class="note">旧图取自项目过往版本，保留了操作界面。新版直接截取 WebGL 画面，不含界面叠层。机位、光线和动态物体位置略有差异。</div>
+<h2>新版细节</h2><div class="gallery"></div>
+</main>
+<script>
+const scenes=[
+['安全屋','03-safehouse-v4','hotpot','灯串与落地灯照亮餐桌，冷光来自监控和窗外的警车。'],
+['超市','02-stock-v3','cartons','购物车、物流单和托盘绑带补足了近景。地砖上可以看到鞋印和灯管的倒影。'],
+['暴雪街区','07-street-v4','blizzard','雪雾从两辆车后掠过，远处的吊车和近处的路障、警戒带分出空间层次。'],
+['地下仓','08-depot','warehouse','看两侧的阀门和管路，再看脚边的排水沟和积水反射。'],
+['配电柜','09-power','switches','逐个合闸，观察手柄、指示灯和电压表的联动。'],
+['隔离闸','10-gate','gate15','复电后冷库的两台风机开始转动，闸门升起。'],
+['第八天','11-dawn','morning','风雪停下后，清晨的阳光照进屋内。']]
+const $=s=>document.querySelector(s),range=$('input')
+function split(n){range.value=n;$('figure').style.setProperty('--cut',n+'%');$('#left').hidden=n<12;$('#right').hidden=n>88;$('#line').hidden=n===0||n===100}
+range.oninput=()=>split(+range.value)
+$('.reset').onclick=()=>split(50)
+$('#only').onclick=()=>split(0)
+scenes.forEach(([name,old,pic,note],i)=>{
+ const b=document.createElement('button')
+ $('nav').append(b);b.textContent=name
+ b.onclick=()=>{
+ for(const el of $('nav').children)el.setAttribute('aria-pressed',el===b)
+ $('#old').src=old+'.png'; $('#now').src=$('#full').href='v15/'+pic+'.jpg'
+ $('footer p').textContent=note;$('#now').alt=name+'新版';$('#old').alt=name+'旧版'
+ }
+ if(!i)b.click()
+ else b.setAttribute('aria-pressed',false)
+})
+for(const [n,title] of [['market','货架与购物车'],['entrance','防盗门与门禁'],['tools','备件工作台'],['live','合闸后的电压表']]){
+ const a=document.createElement('a'),img=document.createElement('img')
+ a.href=img.src='v15/'+n+'.jpg';img.alt=title;a.append(img,title+'　↗');$('.gallery').append(a)
+}
+</script></body></html>

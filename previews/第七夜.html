@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>末日囤货 · 第七夜 | 实机画面</title>
+<style>
+:root{color-scheme:dark;font:15px "PingFang SC","Microsoft YaHei",sans-serif;background:#080e12;color:#e8e8df}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 38% 0%,#20343e,transparent 72%)}
+main{width:min(94vw,1480px,calc((100vh - 168px) * 1.6))}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer{min-height:55px}h1{font-size:21px;letter-spacing:.06em;margin:0}small{color:#9bc6d4;font:12px monospace;margin-left:.85em;letter-spacing:.09em}
+button,a{font:inherit;color:#a3bbc6;border:0;background:transparent;cursor:pointer;text-decoration:none}a:hover,button:hover{color:#f8e7c8}
+header a{border:1px solid #d7b378;padding:.42em 1em;color:#f1cb87;font-weight:600;font-size:14px}
+nav{justify-content:flex-start;gap:3px;margin:.35em 0;border-top:1px solid #eafaff25}
+button{font-size:14px;padding:.72em 1em;letter-spacing:.06em;border-bottom:2px solid transparent}button[aria-pressed=true]{color:#ffddad;border-color:#ef583e}
+figure{margin:0;aspect-ratio:1.6;box-shadow:0 12px 32px #0008}
+img{display:block;width:100%}footer{font-size:14px;line-height:1.7;color:#cbd8d8}footer a{white-space:nowrap}
+@media(max-width:760px){main{width:94vw}small{display:none}footer{font-size:12px}button{font-size:12px;padding:10px 5px}h1{font-size:17px}nav{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>末日囤货 · 第七夜<small>1.4　/　实机画面</small></h1><a href="../dist/末日囤货.html">启动离线版　↗</a></header>
+<nav aria-label="场景"><button>超市扫货</button><button>地下仓</button><button>合闸</button><button>隔离闸</button><button>第八天</button></nav>
+<figure><a id="original"><img id="shot" width="1440" height="900" style="height:auto" alt="地下仓"></a></figure>
+<footer><span id="caption"></span><a href="../public/models/CREDITS.txt">素材署名　↗</a></footer>
+</main>
+<script>
+const frames=[
+ ['12-rift','在超市对准整组货品按 F。蓝金光环收拢时，物资会计入本局库存。'],
+ ['08-depot','标题页可直达第七夜。从安全屋出发时，完成三项交互并退出监控，按 G 下楼。'],
+ ['09-power','去左侧工作台取电芯，到右侧装入配电柜，再按铭牌顺序逐一合闸。'],
+ ['10-gate','通电后有 32 秒撤离。按住 Shift 冲刺，按 E 进入绿色灯带标记的货梯。'],
+ ['11-dawn','货梯里的决定会改变第八天的回信和剩余物资。回到 1402 后仍能自由探索。']
+]
+const buttons=[...document.querySelectorAll('button')]
+let at=1
+function show(index){
+ at=(index+frames.length)%frames.length
+ const [file,description]=frames[at]
+ document.querySelector('#shot').src=file+'.png'
+ document.querySelector('#shot').alt=buttons[at].textContent
+ document.querySelector('#original').href=file+'.png'
+ document.querySelector('#caption').textContent=description
+ buttons.forEach((button,i)=>button.setAttribute('aria-pressed',i===at))
+}
+buttons.forEach((button,i)=>button.onclick=()=>show(i))
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(at-1);if(e.key==='ArrowRight')show(at+1)})
+show(at)
+</script>
+</body>
+</html>

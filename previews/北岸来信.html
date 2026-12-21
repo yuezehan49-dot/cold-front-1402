@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>末日囤货 · 北岸来信　/　感染者建模与场景实拍</title>
+<style>
+:root{color-scheme:dark;--ice:#96dae3;--muted:#a7b9be;--line:#31444a}
+*{box-sizing:border-box}
+body{background:#0a1013;color:#eae9e0;margin:auto;padding:0 5vw 4em;max-width:1550px;font:16px/1.6 "PingFang SC",sans-serif}
+header,nav,footer,.row{display:flex;gap:1em;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header{padding:22px 0 17px;border-bottom:1px solid var(--line);margin-bottom:1.25em}
+a{color:var(--ice);text-decoration:none}
+h1,h2,p,figure{margin:0}h1{font-size:1.55em}h2{font:800 clamp(22px,2.45vw,42px) "Songti SC",serif;margin:.35em 0 .6em}
+small,figcaption{color:var(--muted);font-size:.87em}small{letter-spacing:.1em}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);color:#d5e1e5;padding:.4em .85em;background:none}
+button:hover,button[aria-pressed=true]{color:#f9cf92;border-color:#f9cf92}
+main{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2.45fr);gap:3.5vw;align-items:center}
+nav{justify-content:start;gap:.6em;margin:1.4em 0;font-size:.88em}
+p{color:#bfd0d3;line-height:1.86}
+img{display:block;width:100%}
+#compare{position:relative;overflow:hidden;aspect-ratio:920/684;background:#121c20;--split:50%}
+#old{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#compare span{position:absolute;top:12px;color:#eee;background:#071114da;font-size:.83em;padding:.3em .75em}
+#compare span:first-of-type{left:12px}#compare span:last-of-type{right:12px;color:var(--ice)}
+#splitter{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:#dfede6}
+#splitter:after{content:'↔';background:#d9ebe9;color:#162a2c;font:20px/34px sans-serif;text-align:center;position:absolute;top:50%;width:34px;border-radius:50%;transform:translate(-50%,-50%)}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0}
+#compare:focus-within{outline:2px solid var(--ice)}
+#scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6em 1em}
+figcaption{padding-top:.55em}footer{margin:2em 0;padding-top:1.6em;border-top:1px solid var(--line)}
+@media(max-width:850px){main{grid-template-columns:1fr}#scenes{grid-template-columns:repeat(2,1fr)}body{font-size:14px}}
+</style>
+<header><div><small>末日囤货　 /　 北岸来信　　1.7</small><h1>感染者档案</h1></div><a href="../dist/末日囤货.html">打开游戏　↗</a></header>
+<main>
+<div>
+<small id="number"></small>
+<h2 id="name"></h2>
+<p id="desc"></p>
+<nav id="tabs"></nav>
+<p><small>左右拖动查看改动。两版角色都在图鉴的相同镜头、光照和待机动作时刻下渲染。</small></p>
+<nav><button id="single">只看新版</button><button id="half">居中对比</button></nav>
+</div>
+<figure id="compare"><img id="new" alt="改造后"><img id="old" alt="改造前"><div id="splitter"></div><span>1.6　原模型</span><span>1.7　冬装</span><input type="range" aria-label="旧模型占比" min="0" max="100" value="50"></figure>
+</main>
+<footer><h2>沿北岸线出发</h2><small>第二幕五处实机画面　 /　 点击查看原图</small></footer>
+<div id="scenes"></div>
+<script>
+const $=id=>document.getElementById(id)
+const descriptions=[
+ ['巡线员','保留一颗还亮着的工作灯，给面罩装上双侧滤罐、格栅和固定带。巡线员的脸被遮住一半，正面迎着灯仍能看清眼窝。'],
+ ['寻声者','红色针织围巾裹住下颌。额角、颧骨和肩头覆上不同大小的霜晶。靠近后还能看到十二楼医务点的布章。'],
+ ['调度员','磨损的金属眼镜、断续的发际线和单耳对讲机，保留了他生前在车队工作的痕迹。']]
+const compare=$('compare'), input=document.querySelector('input')
+function split(x){input.value=x;compare.style.setProperty('--split',x+'%');compare.querySelector('span').hidden=x<12;compare.querySelector('span:last-of-type').hidden=x>88;$('splitter').hidden=x==0||x==100}
+function select(i){
+ $('new').src='v17/final'+i+'.jpg'
+ $('old').src='v17/old'+i+'.jpg'
+ $('number').textContent='北岸档案　 /　 0'+(i+1)+' — 03'
+ $('name').textContent=descriptions[i][0]
+ $('desc').textContent=descriptions[i][1]
+ Array.from($('tabs').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+}
+descriptions.forEach(([n],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>select(i);$('tabs').append(b)})
+input.oninput=()=>split(+input.value)
+$('single').onclick=()=>split(0)
+$('half').onclick=()=>split(50)
+select(0)
+for(const [day,place] of [[8,'十二楼医务点'],[9,'封锁的南街'],[10,'滨江供热站'],[12,'北岸广播塔'],[14,'北岸总站']]){
+ const file='v17/north'+day+'.jpg'
+ $('scenes').insertAdjacentHTML('beforeend','<figure><a target="_blank" href="'+file+'"><img src="'+file+'" alt="'+place+'"></a><figcaption>第 '+day+' 天　/　'+place+'</figcaption></figure>')
+}
+</script>
+</html>

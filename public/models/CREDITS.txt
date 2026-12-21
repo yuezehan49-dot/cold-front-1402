@@ -1,0 +1,152 @@
+末日囤货 · 重生  |  本地模型署名 / Model credits
+
+作者 vinish.dev  ·  https://vinish.dev/free-3d-models/
+许可 Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Executive Sedan, Luxury SUV
+https://vinish.dev/free-3d-models/realistic-cars
+本版压缩了网格，重绘车漆和玻璃，并加入碰撞变形、警车标识、警灯与积雪。
+Compressed the meshes, reworked paint and glass, and added body damage, police markings, beacons and snow.
+
+Abandoned Apartment Block, Abandoned Hospital
+https://vinish.dev/free-3d-models/abandoned-buildings
+本版压缩了网格，调整场景比例、表面色调、冰雪和夜间光照。
+Compressed the meshes and adjusted scale, surface grading, snow and night lighting.
+
+2.0 北岸感染者  /  Rigs and animations © vinish.dev  ·  CC BY 4.0
+https://vinish.dev/free-3d-models/zombies
+https://creativecommons.org/licenses/by/4.0/
+巡线员 cast-line     Zombie Walker        (rig and motion)
+寻声者 cast-voice    Zombie Woman         (rig and motion)
+调度员 cast-office   Zombie Office Worker (rig and motion)
+霜裂者 cast-frost    Zombie Runner        (mesh, rig and motion)
+破门工 cast-heavy    Zombie Brute         (mesh, rig and motion)
+鸣哨人 cast-signal   Zombie Worker        (mesh, rig and motion)
+追迹者 cast-hunter   Zombie Soldier       (mesh, rig and motion)
+伏地者 cast-low      Zombie Crawler       (mesh, rig and motion)
+移除未使用的动画，调整动作混合、速度和攻击时序。后五套角色调整面部，简化网格。
+运行时加入皮肤细节、霜痕、污渍和部分角色的骨骼挂件。模型与动画经 Meshopt 压缩。
+Selected, resampled and blended motion. Facial reshaping and mesh simplification for the last five.
+Custom surface shading, weathering, accessories and Meshopt compression.
+
+前三套角色的网格与贴图  /  Replacement meshes and textures  ·  Mint  ·  CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+巡线员 Realistic Zombie Man     https://mint.gg/free-3d-models/realistic-zombie-man
+寻声者 Zombie Woman Character   https://mint.gg/free-3d-models/zombie-woman-character
+调度员 Zombie Office Worker     https://mint.gg/free-3d-models/zombie-office-worker
+调整姿态、移除底座、创建蒙皮权重，绑定上述 vinish.dev 骨骼并适配动作。
+Reposed, removed plinth, authored skin weights and transferred to the credited vinish.dev rigs and motion.
+CC0 applies to the original Mint assets only. The combined files include CC BY 4.0 material.
+
+2.0   /   面部网格及贴图 · Additional face geometry and textures
+Infinite, 3D Head Scan by Lee Perry-Smith / Infinite Realities
+https://github.com/mrdoob/three.js/tree/r171/examples/models/gltf/LeePerrySmith
+https://github.com/mrdoob/three.js/blob/r171/examples/models/gltf/LeePerrySmith/LeePerrySmith_License.txt
+Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+Based on a work at www.triplegangers.com. Permissions beyond this license may be available at http://www.ir-ltd.net/
+Source files: LeePerrySmith.glb, Map-COL.jpg and Infinite-Level_02_Tangent_SmoothUV.jpg.
+Packed into dermis.glb with UV adjustment. In-game adaptation includes cropping, face sculpting,
+eye and tooth geometry, jaw morph targets, skin grading, hair, collars and rig attachment.
+以上扫描素材用于巡线员、调度员、霜裂者、破门工、鸣哨人、追迹者及伏地者。七种头型共用扫描底网和两张 1K 贴图。
+全员重新调整表面着色、动作混合、步态和击打时序。vinish.dev 原动作有镜像及程序化关节修正。
+Motion adaptation of the vinish.dev clips includes reflection, dynamic blending, foot placement and strike correction.
+Version 2.0 adds two scan variants (seven total), joint-mounted clothing and equipment, and knockdown motion.
+武器、手套、额外装备、受击倒地和感染者六类发声均由本项目的程序生成。
+
+High-Rise Apartment  ·  Grab3D
+https://grab3d.com/models/buildings/high-rise-apartment/
+CC0 1.0 Universal  ·  https://creativecommons.org/publicdomain/zero/1.0/
+本版压缩了网格，隐藏绿植，重绘冬季表面，并调整楼窗灯光和场景比例。
+Compressed the meshes, hid plants and adjusted winter materials, window lighting and scale.
+
+The original creators do not sponsor or endorse this project.
+
+meshoptimizer decoder
+Copyright (C) 2016-2022, by Arseny Kapoulkine (arseny.kapoulkine@gmail.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+第七夜 · B1 应急仓     /    CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Power Box 01  ·  Poly Haven  ·  Rico Cilliers (model and textures), Yann Kervran (rig)
+https://polyhaven.com/a/power_box_01
+Barrel 03  ·  Poly Haven  ·  Serhii Khromov
+https://polyhaven.com/a/barrel_03
+https://polyhaven.com/en/license
+本版将 1K glTF 及其贴图转为本地 GLB，压缩网格并调整陈设比例。配电箱旁的操作台为游戏自制。
+Packed each 1K glTF with its textures, compressed the geometry and scaled the props.
+
+Particle Pack 1.1  ·  Kenney Vleugels (Kenney.nl)
+https://kenney.nl/assets/particle-pack
+https://github.com/Calinou/kenney-particle-pack/tree/ab7086639ee73be31abd87feb21bf1402d4e8144/addons/kenney_particle_pack
+Files used  ·  smoke_05.png, spark_04.png, flare_01.png
+Filter templates  ·  Indigo Ray, Craig Nisbet, Zoltan Erdokovy, Heliagon, ThreeDee, Killst4r and Tim2501
+本版在运行时调整粒子的颜色、亮度、运动和混合模式。
+The game handles colouring, animation and blending of the original sprites.
+
+1.5   /   生活与设备道具   ·   Poly Haven
+CC0 1.0   https://polyhaven.com/license
+保留原始造型，压缩网格与材质，发电机玻璃简化为半透明表面。
+Concrete Road Barrier 02   ·   Amal Kumar   https://polyhaven.com/a/concrete_road_barrier_02
+Food Apple 01   ·   Oliver Harries   https://polyhaven.com/a/food_apple_01
+Long Life Food   ·   Mia Pecina Zorko   https://polyhaven.com/a/long_life_food
+Metal Jerrycan Green   ·   Ulan Cabanilla   https://polyhaven.com/a/metal_jerrycan_green
+Metal Toolbox   ·   Mateusz Sadek   https://polyhaven.com/a/metal_toolbox
+Modified Thermos   ·   Alex Weber   https://polyhaven.com/a/modified_thermos
+Plastic Crate 01   ·   PierreB3D   https://polyhaven.com/a/plastic_crate_01
+Portable Generator   ·   James Ray Cock   https://polyhaven.com/a/portable_generator
+Trashbag   ·   Benny Weimer   https://polyhaven.com/a/trashbag
+
+1.8   /   安全屋和北岸   ·   Poly Haven
+CC0 1.0   https://polyhaven.com/license
+保留原始造型，压缩网格与材质，工业壁灯玻璃简化为半透明表面。
+Medical Box   ·   Ulan Cabanilla   https://polyhaven.com/a/medical_box
+Steel Frame Shelves 01   ·   James Ray Cock   https://polyhaven.com/a/steel_frame_shelves_01
+Industrial Wall Lamp   ·   Kuutti Siitonen   https://polyhaven.com/a/industrial_wall_lamp
+Pipe Wrench   ·   Will Evarts   https://polyhaven.com/a/pipe_wrench
+Russian Food Cans 01   ·   Kosan Aziz   https://polyhaven.com/a/russian_food_cans_01
+Vintage Radio Transceiver   ·   Mateusz Sadek   https://polyhaven.com/a/vintage_radio_transceiver
+Signal Flashlight   ·   Jiří Ptáček   https://polyhaven.com/a/signal_flashlight
+Crowbar 01   ·   Alexander Otterbeck   https://polyhaven.com/a/crowbar_01
+
+Impact Sounds 1.0 · Kenney (kenney.nl) · CC0 1.0
+https://kenney.nl/assets/impact-sounds
+https://creativecommons.org/publicdomain/zero/1.0/
+Converted and assembled as 24 kHz mono PCM. Footsteps (carpet, wood, concrete, snow), metal, tin, punch, plank and soft impacts.
+
+Pallet Broken  ·  Quaternius  ·  Zombie Apocalypse Kit (CC0 author's distribution)
+https://sketchfab.com/3d-models/zombie-apocalypse-kit-free-b0806eaea83f49a592f7e9a039f7c385
+https://quaternius.com/packs/zombieapocalypsekit.html
+GLB from https://poly.pizza/m/Gp43iUyyAX
+Scaled to support the supply caches and resurfaced with weathered wood.
+
+2.0 场景建模与道具升级  /  Additional CC0 PBR props · Poly Haven · CC0 1.0
+https://polyhaven.com/models
+https://creativecommons.org/publicdomain/zero/1.0/
+Barrel Stove (barrel_stove.glb), Street Lamp 01 (street_lamp_01.glb),
+Hand Truck (hand_truck.glb), Industrial Storage Cart (industrial_storage_cart.glb),
+Megaphone 01 (megaphone_01.glb), Security Camera 01 (security_camera_01.glb),
+Dining Chair 02 (dining_chair_02.glb), Desk Lamp Arm 01 (desk_lamp_arm_01.glb),
+Cash Register 01 (cash_register_01.glb), Ammo Box (ammo_box.glb).
+Textures resized to 512px and packed into self-contained binary GLBs.
+
+Street Lamp 01, Hand Truck, Industrial Storage Cart and Security Camera 01 have also been simplified with meshoptimizer.

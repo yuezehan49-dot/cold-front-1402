@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>北岸来信 · 感染者近景与追击实录</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --fog: #a8bfbe;
+      --ink: #e4eeea;
+      --ice: #90e3d8;
+      --line: #304346;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: linear-gradient(160deg, #142629 0%, #091012 46%);
+      color: var(--ink);
+      font:
+        15px/1.7 system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(1110px, 94%);
+      margin: auto;
+      padding: 25px 0 44px;
+    }
+    header,
+    section,
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 22px 0;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: none;
+      padding-top: 0;
+    }
+    a {
+      color: var(--ice);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    small,
+    figcaption span,
+    b {
+      font:
+        600 12px/1.6 ui-monospace,
+        monospace;
+      letter-spacing: 0.11em;
+      color: var(--ice);
+    }
+    header small {
+      letter-spacing: 0.22em;
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(27px, 4vw, 42px);
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+    }
+    h2 {
+      font-size: 23px;
+      margin: 0 0 10px;
+    }
+    nav,
+    .frames {
+      display: grid;
+      gap: 9px;
+      grid-template-columns: repeat(8, 1fr);
+    }
+    button {
+      cursor: pointer;
+      color: var(--ink);
+      background: #162427;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      font: inherit;
+      font-size: 14px;
+      padding: 8px 0;
+    }
+    button:hover {
+      border-color: var(--ice);
+    }
+    button[aria-pressed='true'] {
+      background: var(--ice);
+      color: #102527;
+    }
+    button[aria-pressed='true'] b {
+      color: inherit;
+    }
+    b {
+      margin-right: 8px;
+    }
+    .frames {
+      grid-template-columns: 1fr 1fr;
+      margin-top: 16px;
+    }
+    figure {
+      margin: 0;
+      position: relative;
+    }
+    img {
+      width: 100%;
+      display: block;
+      border-radius: 3px;
+      aspect-ratio: 1728/1425;
+      object-fit: cover;
+      background: #11191c;
+    }
+    figcaption {
+      position: absolute;
+      top: 11px;
+      left: 11px;
+      background: #0c1518e6;
+      padding: 4px 10px;
+      border-radius: 2px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+    figure:first-child figcaption span {
+      color: #f1c791;
+    }
+    p {
+      color: var(--fog);
+      margin: 0.6em 0;
+    }
+    strong {
+      color: var(--ink);
+      margin-right: 12px;
+    }
+    .action {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    footer {
+      font-size: 13px;
+      color: var(--fog);
+    }
+    @media (max-width: 830px) {
+      nav {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      b {
+        margin-right: 4px;
+      }
+      .action {
+        grid-template-columns: 1fr;
+      }
+      figcaption {
+        font-size: 11px;
+        left: 4px;
+        top: 4px;
+        padding: 2px 5px;
+      }
+    }
+    @media (max-width: 540px) {
+      .frames {
+        grid-template-columns: 1fr;
+      }
+      button {
+        font-size: 13px;
+      }
+      header small {
+        letter-spacing: 0.04em;
+      }
+    }
+  </style>
+  <main>
+    <header><small>末日囤货　/　北岸来信</small><a href="../dist/末日囤货.html">进入离线游戏 ↗</a></header>
+    <section>
+      <h1>感染者近景对比</h1>
+      <nav aria-label="选择感染者"></nav>
+      <div class="frames">
+        <figure>
+          <a id="before"><img alt="旧版近景" id="old" /></a>
+          <figcaption><span>1.8</span>　旧版</figcaption>
+        </figure>
+        <figure>
+          <a id="after"><img alt="新版近景" id="current" /></a>
+          <figcaption><span>1.9</span>　新版</figcaption>
+        </figure>
+      </div>
+      <p aria-live="polite"><strong id="who"></strong><span id="detail"></span></p>
+      <p>按 1 至 8 换人，点击图片查看原图。两版均截自游戏图鉴，近景镜头的取景和角色姿态随版本变化。</p>
+    </section>
+    <section>
+      <small>北岸终站　/　05</small>
+      <h2>站台交锋</h2>
+      <p>站台追逐实机截图，已隐藏界面。进入游戏后，在「感染者图鉴」按空格循环查看待机、移动、攻击与受击。</p>
+      <div class="frames action">
+        <figure>
+          <a href="v19/combat.jpg"><img src="v19/combat.jpg" alt="追迹者与破门工逼近" /></a>
+          <p><strong>01　逼近</strong>追迹者从左侧抢先逼近，破门工跟在右边。</p>
+        </figure>
+        <figure>
+          <a href="v19/lunge.jpg"><img src="v19/lunge.jpg" alt="追迹者举手准备挥击" /></a>
+          <p><strong>02　抬手</strong>等它锁定方向，侧移闪避或按空格推挡。</p>
+        </figure>
+        <figure>
+          <a href="v19/repel.jpg"><img src="v19/repel.jpg" alt="推挡后伏地者从中间接近" /></a>
+          <p><strong>03　推开</strong>两人的攻击被打断，留意从中间爬来的伏地者。</p>
+        </figure>
+      </div>
+      <a href="v19/near.jpg">查看近身视角 ↗</a>
+    </section>
+    <footer>
+      五人头部由 Lee Perry-Smith 的
+      <a href="https://github.com/mrdoob/three.js/tree/r171/examples/models/gltf/LeePerrySmith"
+        >Infinite, 3D Head Scan</a
+      >
+      修形、重新着色并适配动作，原作基于 www.triplegangers.com，采用
+      <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>。<br />
+      角色网格、贴图与动作改编自 <a href="https://vinish.dev/free-3d-models/zombies">vinish.dev</a>（<a
+        href="https://creativecommons.org/licenses/by/4.0/"
+        >CC BY 4.0</a
+      >）与 Mint（CC0）。　<a href="../public/models/CREDITS.txt">完整署名、授权与修改记录 ↗</a>
+    </footer>
+  </main>
+  <script>
+    const cards = [
+      ['巡线员', '重塑眼窝和颧骨，把头灯固定在帽带上。'],
+      ['寻声者', '保留原有脸型，调整眼珠、口周和皮肤反光，张口时下颌跟随动作。'],
+      ['调度员', '拉长脸型，收窄太阳穴和下巴，重新制作发际线和衣领。'],
+      ['霜裂者', '保留原有头部，调整冻伤皮肤、眼眶和牙齿附近的明暗。'],
+      ['破门工', '加宽下颌，突出眉弓和脸颊。它的挥击比其他感染者更远。'],
+      ['鸣哨人', '重塑面部和眼睑，调整安全帽的位置。仰头呼援时下颌张开。'],
+      ['追迹者', '沿新头型调整头盔、面罩和绑带，保留眼部的局部反光。'],
+      ['伏地者', '保留原有头部，调整皮肤、眼球和口周。爬行时双手交替支撑身体。'],
+    ]
+    const get = (id) => document.getElementById(id)
+    const choices = cards.map(([name], i) => {
+      const el = document.createElement('button')
+      el.innerHTML = '<b>0' + (i + 1) + '</b>' + name
+      el.onclick = () => show(i)
+      document.querySelector('nav').append(el)
+      return el
+    })
+    function show(i) {
+      choices.forEach((el, n) => el.setAttribute('aria-pressed', String(n === i)))
+      get('who').textContent = cards[i][0]
+      get('detail').textContent = cards[i][1]
+      get('old').src = get('before').href = 'v19/old' + i + '.jpg'
+      get('current').src = get('after').href = 'v19/new' + i + '.jpg'
+    }
+    window.addEventListener('keydown', (event) => {
+      if (!event.ctrlKey && !event.altKey && !event.metaKey && /^[1-8]$/.test(event.key))
+        show(Number(event.key) - 1)
+    })
+    show(0)
+  </script>
+</html>

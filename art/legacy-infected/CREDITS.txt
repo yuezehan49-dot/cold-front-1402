@@ -1,0 +1,14 @@
+Archived models only. © vinish.dev  ·  CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Zombie Walker, Zombie Woman, Zombie Office Worker
+https://vinish.dev/free-3d-models/zombies
+本版压缩了网格与动画，移除未使用的动作，重新编排动作混合、时间和路径。
+Compressed the meshes and animations, omitted unused clips and adjusted motion blending, timing and paths.
+1.7 版保留原始骨骼与底网，在运行时调整面部顶点和材质，加装原创冬装、结霜、面罩、工作灯、耳麦和识别标志。
+Version 1.7 modifies bind-pose face geometry and shading at runtime and adds custom rig-mounted winter gear, frost, respirator, headlamp, headset and insignia.
+
+Rotten Zombie  ·  vinish.dev  ·  CC BY 4.0
+https://vinish.dev/free-3d-models/zombies
+https://creativecommons.org/licenses/by/4.0/
+Compressed mesh and animations. New outfits, headgear, proportions, weathering and behaviours for the infected cast.
+

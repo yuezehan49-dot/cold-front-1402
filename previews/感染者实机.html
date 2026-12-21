@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>末日囤货 · 北岸感染者实机档案</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0b1114;
+      color: #ebf2ef;
+      font:
+        16px/1.65 'PingFang SC',
+        'Microsoft YaHei',
+        sans-serif;
+    }
+    main {
+      max-width: 1320px;
+      margin: auto;
+      padding: 24px 5vw 60px;
+    }
+    header,
+    footer,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1em;
+      flex-wrap: wrap;
+    }
+    header,
+    footer {
+      border-block-end: 1px solid #364146;
+      padding-block: 16px;
+    }
+    header b,
+    small,
+    em {
+      color: #eeb478;
+      font:
+        600 12px ui-monospace,
+        monospace;
+      letter-spacing: 2px;
+    }
+    a {
+      color: #afdedc;
+      text-decoration: none;
+    }
+    nav a {
+      border-bottom: 1px solid #8bb3b1;
+    }
+    nav a:last-child {
+      background: #d0ebe6;
+      color: #0d1b1d;
+      font-weight: bold;
+      padding: 7px 16px;
+    }
+    h1,
+    h2,
+    h3,
+    p,
+    figure {
+      margin: 0;
+    }
+    h1 {
+      font:
+        700 clamp(30px, 4.6vw, 64px)/1.25 'Songti SC',
+        serif;
+      letter-spacing: 0.08em;
+      margin: 14px 0 20px;
+    }
+    h2 {
+      font-size: 25px;
+      letter-spacing: 0.1em;
+    }
+    h3 {
+      font-size: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin: 0.7em 0 0.2em;
+    }
+    p,
+    footer {
+      color: #adbec0;
+    }
+    p {
+      font-size: 15px;
+    }
+    section {
+      padding: 38px 0;
+      border-bottom: 1px solid #374044;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 4%;
+      align-items: center;
+    }
+    .hero p {
+      max-width: 24em;
+    }
+    img {
+      width: 100%;
+      display: block;
+      height: auto;
+    }
+    .hero img {
+      aspect-ratio: 1.6;
+      object-fit: cover;
+      object-position: 50% 66%;
+    }
+    figcaption {
+      color: #aac2c3;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .head {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin: 0 0 18px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      color: #efc899;
+      border: 1px solid #ae8155;
+      background: #0f171c;
+      padding: 6px 15px;
+    }
+    button:hover,
+    button[aria-pressed='true'] {
+      background: #efc899;
+      color: #101519;
+    }
+    .trio,
+    .pair,
+    .roles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px 16px;
+    }
+    .pair {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .roles {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 188px), 1fr));
+    }
+    .trio img,
+    .roles img {
+      aspect-ratio: 1.12;
+      object-fit: cover;
+      object-position: 80% 50%;
+    }
+    .trio figure,
+    .roles figure {
+      position: relative;
+    }
+    .trio em {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      color: #b1dfdf;
+    }
+    .trio p,
+    .roles p {
+      font-size: 14px;
+    }
+    footer {
+      font-size: 13px;
+    }
+    @media (max-width: 800px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .hero p {
+        max-width: unset;
+      }
+      .hero {
+        padding-top: 25px;
+        gap: 20px;
+      }
+      .roles {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 570px) {
+      .trio,
+      .pair {
+        grid-template-columns: 1fr;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      section {
+        padding: 24px 0;
+      }
+      .trio img {
+        aspect-ratio: 1.35;
+      }
+      .head h2 {
+        font-size: 21px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>末日囤货　/　北岸来信　 1.8</b>
+      <nav>
+        <a href="../public/models/CREDITS.txt">素材署名</a><a href="../dist/末日囤货.html">进入游戏　↗</a>
+      </nav>
+    </header>
+    <section class="hero">
+      <div>
+        <small>14 日　／　北岸总站</small>
+        <h1>北岸感染者</h1>
+        <p>
+          车门还要十五秒才会关。戴面具的追迹者正在堵你的去路，后面的破门工已经抬起了手。把空罐扔到另一侧，给上车的人让出一条路。
+        </p>
+      </div>
+      <figure>
+        <img alt="北岸总站里戴防毒面具的追迹者和破门工迎面追来" src="v18/station.jpg" />
+        <figcaption>列车防守　·　第一人称游戏画面，隐藏界面</figcaption>
+      </figure>
+    </section>
+    <section>
+      <div class="head">
+        <h2>熟悉的三张脸</h2>
+        <button id="compare" aria-pressed="false">对比 1.7 旧造型</button>
+      </div>
+      <div class="trio" id="first"></div>
+    </section>
+    <section>
+      <div class="head">
+        <h2>五种新威胁</h2>
+        <p>图鉴内按 1 – 8 切换角色，空格切换动作</p>
+      </div>
+      <div class="roles" id="new"></div>
+    </section>
+    <section>
+      <div class="head"><h2>从图鉴走到站台</h2></div>
+      <div class="pair">
+        <figure>
+          <img src="v18/front.jpg" alt="巡线员头灯与面部细节" />
+          <figcaption>巡线员　/　拖动旋转，滚轮查看脸部和装备。</figcaption>
+        </figure>
+        <figure>
+          <img src="v18/crawl.jpg" alt="伏地者近身攻击动作" />
+          <figcaption>伏地者　/　攻击时抬起上身，接着回落到地面。</figcaption>
+        </figure>
+        <figure>
+          <img src="v18/rush.jpg" alt="霜裂者冲撞，后方有伏地者和鸣哨人" />
+          <figcaption>左侧霜裂者发起冲撞，留意地面上的伏地者。</figcaption>
+        </figure>
+        <figure>
+          <img src="v18/defense.jpg" alt="视野中的威胁方向、雷达与守车倒计时" />
+          <figcaption>提示条标出当前威胁、方向和距离。闪光会被障碍挡住。</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section>
+      <div class="head"><h2>出发前与沿途</h2></div>
+      <div class="pair">
+        <figure>
+          <img src="v18/pantry.jpg" alt="安全屋的货架、壁灯、工具和物资" />
+          <figcaption>在安全屋按 B，用两件物资做护板或换电池。</figcaption>
+        </figure>
+        <div class="pair" id="devices"></div>
+      </div>
+    </section>
+    <footer>
+      <div>
+        感染者网格与动作改编自 <a href="https://vinish.dev/free-3d-models/zombies">vinish.dev</a> ·
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 和 Mint · CC0。<a
+          href="../public/models/CREDITS.txt"
+          >来源、许可及改动</a
+        >
+      </div>
+      <a href="../dist/末日囤货.html">打开离线版 ↗</a>
+    </footer>
+  </main>
+  <script>
+    const actors = [
+      ['巡线员', '绕到头灯背后，趁他转身前穿过去。'],
+      ['寻声者', '隔着车厢也听得见奔跑声。按住 C 轻走。'],
+      ['调度员', '他会记住你消失的位置。过了拐角再换方向。'],
+      ['霜裂者', '蓄力后沿直线冲撞。等她锁定方向再横移。'],
+      ['破门工', '挥击范围大，闪光只能拖住他两秒。'],
+      ['鸣哨人', '能召来周围的同伴。看他仰头时用 Q 打断。'],
+      ['追迹者', '会抢到前面堵路。用 R 投罐引开他。'],
+      ['伏地者', '贴地移动，注意脚下。近身按空格推挡。'],
+    ]
+    actors.forEach(([name, note], i) => {
+      const figure = document.createElement('figure')
+      figure.innerHTML =
+        '<img src="v18/n' +
+        i +
+        '.jpg" alt="' +
+        name +
+        '">' +
+        (i < 3 ? '<em>1.8</em>' : '') +
+        '<h3><small>0' +
+        (1 + i) +
+        '</small>' +
+        name +
+        '</h3><p>' +
+        note +
+        '</p>'
+      document.getElementById(i < 3 ? 'first' : 'new').append(figure)
+    })
+    document.getElementById('compare').onclick = function () {
+      const old = this.getAttribute('aria-pressed') !== 'true'
+      this.setAttribute('aria-pressed', String(old))
+      this.textContent = old ? '返回 1.8 新造型' : '对比 1.7 旧造型'
+      document.querySelectorAll('.trio figure').forEach((figure, i) => {
+        figure.querySelector('img').src = (old ? 'v17/final' : 'v18/n') + i + '.jpg'
+        figure.querySelector('em').textContent = old ? '1.7' : '1.8'
+        figure.querySelector('p').hidden = old
+      })
+    }
+    for (const [id, caption] of [
+      ['dial', '南街调频'],
+      ['valve', '供热站锁阀'],
+      ['tower', '广播塔敲击'],
+      ['bridge', '总站升桥'],
+    ]) {
+      document
+        .getElementById('devices')
+        .insertAdjacentHTML(
+          'beforeend',
+          '<figure><img src="v18/' +
+            id +
+            '.jpg" alt="' +
+            caption +
+            '"><figcaption>' +
+            caption +
+            '</figcaption></figure>',
+        )
+    }
+  </script>
+</html>

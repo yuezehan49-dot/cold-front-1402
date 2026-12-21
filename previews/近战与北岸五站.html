@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>北岸来信 · 近战与北岸五站</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --mint: #9ae3d2;
+      --amber: #ffc584;
+      --text: #d4dfdf;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      width: min(1120px, 93vw);
+      background: radial-gradient(ellipse at 62% 0, #153139, transparent 62%), #080f14;
+      color: var(--text);
+      font:
+        16px/1.68 system-ui,
+        sans-serif;
+    }
+    header,
+    section,
+    footer {
+      padding: 28px 0;
+      border-bottom: 1px solid #91d9d433;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+    }
+    h1 {
+      color: #fff;
+      font-size: clamp(25px, 4vw, 44px);
+      margin: 0.25em 0;
+      letter-spacing: 0.05em;
+    }
+    h2 {
+      font-size: 24px;
+      color: #fff;
+    }
+    small,
+    a {
+      color: var(--mint);
+      letter-spacing: 0.07em;
+      text-decoration: none;
+    }
+    a:hover {
+      color: white;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    article {
+      margin: auto 0;
+      padding: 10px 2em 10px 0;
+    }
+    b {
+      color: var(--amber);
+    }
+    img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 1728/1425;
+      object-fit: cover;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 18px 0;
+    }
+    button {
+      font: inherit;
+      color: #e2f2ee;
+      background: #15242b;
+      border: 1px solid #556468;
+      cursor: pointer;
+      padding: 0.32em 1.1em;
+      flex: auto;
+      border-radius: 2px;
+    }
+    button[aria-pressed='true'] {
+      color: #071211;
+      background: var(--mint);
+    }
+    button:hover {
+      border-color: var(--mint);
+    }
+    figure {
+      margin: 0;
+      position: relative;
+    }
+    figcaption {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      padding: 4px 10px;
+      font-size: 14px;
+      background: #081115c9;
+    }
+    audio {
+      width: 100%;
+      max-width: 610px;
+    }
+    .mini {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    footer {
+      font-size: 14px;
+      line-height: 2;
+    }
+    @media (max-width: 700px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      article {
+        padding: 0;
+      }
+      .mini {
+        grid-template-columns: 1fr 1fr;
+      }
+      body {
+        font-size: 14px;
+      }
+    }
+  </style>
+  <header><small>末日囤货　/　北岸来信　2.0</small><a href="../dist/末日囤货.html">进入游戏 ↗</a></header>
+  <section class="grid">
+    <article>
+      <small>01　/　第一人称战斗</small>
+      <h1>守住末班车</h1>
+      <p>从标题页进入「Ⅱ 北岸来信」。按 <b>F</b> 拾取与交互，左键轻击，右键或 Z 重击，空格推挡。</p>
+      <p>
+        按 <b>K</b> 打开便携工坊。1 至 3 选武器，4 至 6 选握把，F 制作并装备。开局的 5
+        个零件够做任意一件，做过的可以免费换装。
+      </p>
+      <nav id="kit"></nav>
+      <p id="desc"></p>
+    </article>
+    <figure>
+      <a id="full"><img id="hero" alt="站台近战" /></a>
+      <figcaption>站台实机 · 已隐藏界面</figcaption>
+    </figure>
+  </section>
+  <section>
+    <small>02　/　图鉴实机</small>
+    <h2>八名感染者</h2>
+    <nav id="cast"></nav>
+    <div class="grid">
+      <figure>
+        <img id="old" alt="旧造型" />
+        <figcaption>调整前</figcaption>
+      </figure>
+      <figure>
+        <img id="now" alt="新造型" />
+        <figcaption>调整后</figcaption>
+      </figure>
+    </div>
+    <p>在游戏的「感染者图鉴」里按数字键切换角色，空格切换动作，滚轮查看脸部细节。</p>
+    <h2>听声辨位</h2>
+    <p>依次为巡游、发现目标、扑击、受伤、倒地和呼援。此处用游戏的发声程序离线录制，各段交替偏向左右声道。</p>
+    <audio controls preload="metadata" src="v20/calls.wav"></audio>
+  </section>
+  <section>
+    <small>03　/　任务现场</small>
+    <h2>北岸五站</h2>
+    <div class="grid mini">
+      <figure>
+        <img src="v20/street.jpg" alt="南街" />
+        <figcaption>南街 · 投罐诱敌</figcaption>
+      </figure>
+      <figure>
+        <img src="v20/valves.jpg" alt="供热站" />
+        <figcaption>供热站 · 解冻阀门</figcaption>
+      </figure>
+      <figure>
+        <img src="v20/mast.jpg" alt="广播塔" />
+        <figcaption>广播塔 · 测向</figcaption>
+      </figure>
+    </div>
+    <p>
+      医务点步行护送药箱，停步回稳后在床边按住
+      F。南街从岗亭侧面朝街心光圈投罐。供热站避开蒸汽，靠近红阀和蓝阀依次按 F 敲击。广播塔在 3 至 16
+      米外对准天线光环，按住 F。终站升桥后，在列车旁按 F 开始防守，转身迎战两波追兵。
+    </p>
+  </section>
+  <footer>
+    头部基于 Lee Perry-Smith 的
+    <a href="https://github.com/mrdoob/three.js/tree/r171/examples/models/gltf/LeePerrySmith"
+      >Infinite, 3D Head Scan</a
+    >
+    修形，原作基于 www.triplegangers.com，使用
+    <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>。网格与动作改编自
+    <a href="https://vinish.dev/free-3d-models/zombies">vinish.dev</a>（<a
+      href="https://creativecommons.org/licenses/by/4.0/"
+      >CC BY 4.0</a
+    >）和 Mint（CC0）。<a href="../public/models/CREDITS.txt">完整署名与修改记录 ↗</a>
+  </footer>
+  <script>
+    const by = (id) => document.getElementById(id)
+    function options(id, names, choice, act) {
+      const buttons = names.map((name, i) => {
+        const b = document.createElement('button')
+        b.textContent = name
+        b.onclick = () => {
+          buttons.forEach((el, k) => el.setAttribute('aria-pressed', String(k === i)))
+          act(i)
+        }
+        by(id).appendChild(b)
+        return b
+      })
+      buttons[choice].click()
+    }
+    options('kit', ['包铁短棍', '道钉重锤', '长柄钩刃', '重击瞬间'], 1, (i) => {
+      by('desc').textContent = [
+        '挥击快，趁对方抬手时打断。',
+        '近身击退追兵，挥空后需要更长时间收势。',
+        '能一次横扫三名丧尸，适合守车门。',
+        '追迹者被击倒，破门工还在靠近。',
+      ][i]
+      by('hero').src = by('full').href = 'v20/' + ['close', 'hammer3', 'wave2', 'blow'][i] + '.jpg'
+    })
+    options(
+      'cast',
+      ['巡线员', '寻声者', '调度员', '霜裂者', '破门工', '鸣哨人', '追迹者', '伏地者'],
+      4,
+      (i) => {
+        by('old').src = 'v20/before' + i + '.jpg'
+        by('now').src = 'v20/' + i + '.jpg'
+      },
+    )
+  </script>
+</html>
