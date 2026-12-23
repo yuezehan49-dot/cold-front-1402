@@ -2,10 +2,29 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { modelFiles, depotFiles } from '../ModelFiles.js'
+import { northPoints } from '../NorthArt.js'
+import { legs } from '../NorthLine.js'
 import { grid } from '../Fabrication.js'
 import { slush } from '../StormFront.js'
 import { batch, box, group } from '../World.js'
 import { Scene } from 'three'
+
+test('Collectible props are ready when the supermarket and home are constructed', () => {
+  for (const key of ['ammoBox', 'transceiver']) {
+    assert.ok(modelFiles[key])
+    assert.equal(key in depotFiles, false)
+  }
+})
+
+test('All five district signs and interaction prompts have matching action text', () => {
+  for (const map of legs) {
+    const points = northPoints(map)
+    assert.equal(points[7].name, map.archive.name)
+    assert.equal(points[7].verb, '收取残卷档案')
+    assert.equal(points[6].verb, '取信和补给')
+    for (const point of points) assert.ok(point.verb?.trim(), point.name)
+  }
+})
 
 test('Local GLBs include their own texture bytes and buffers in both loading stages', async () => {
   assert.equal(new Set(Object.values(modelFiles)).size, Object.keys(modelFiles).length)

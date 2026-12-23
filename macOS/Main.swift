@@ -6,7 +6,7 @@ import WebKit
 // account is needed. Native input belongs only to the key game window.
 @MainActor
 final class GameHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate,
-  WKScriptMessageHandler
+  WKScriptMessageHandler, WKScriptMessageHandlerWithReply
 {
   var window: NSWindow!
   var view: WKWebView!
@@ -17,7 +17,7 @@ final class GameHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
     0:"KeyA", 1:"KeyS", 2:"KeyD", 3:"KeyF", 4:"KeyH", 5:"KeyG", 8:"KeyC", 11:"KeyB",
     12:"KeyQ", 13:"KeyW", 6:"KeyZ", 7:"KeyX", 9:"KeyV", 40:"KeyK", 15:"KeyR", 17:"KeyT", 37:"KeyL", 38:"KeyJ", 46:"KeyM",
     18:"Digit1", 19:"Digit2", 20:"Digit3", 21:"Digit4", 23:"Digit5", 22:"Digit6",
-    26:"Digit7", 28:"Digit8", 83:"Numpad1", 84:"Numpad2", 85:"Numpad3",
+    26:"Digit7", 28:"Digit8", 25:"Digit9", 83:"Numpad1", 84:"Numpad2", 85:"Numpad3",
     123:"ArrowLeft", 124:"ArrowRight", 125:"ArrowDown", 126:"ArrowUp",
     36:"Enter", 49:"Space", 76:"NumpadEnter"
   ]
@@ -30,6 +30,8 @@ final class GameHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
   var framePending = false
   var frameTimer: Timer?
   let verifying = CommandLine.arguments.contains("--verify")
+  private var verificationSave: String?
+  private let saveKey = "northLine17"
   let content = Bundle.main.url(forResource: "Game", withExtension: "html")!
 
   func applicationDidFinishLaunching(_ notification: Notification) {
@@ -37,12 +39,8 @@ final class GameHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
     let config = WKWebViewConfiguration()
     let controller = config.userContentController
     controller.add(self, name: "gameHost")
+    controller.addScriptMessageHandler(self, contentWorld: .page, name: "northSlot")
     config.websiteDataStore = .nonPersistent()
-    if !verifying, let save = UserDefaults.standard.string(forKey: "northLine17"),
-      let bytes = try? JSONEncoder().encode(save), let string = String(data: bytes, encoding: .utf8) {
-      controller.addUserScript(WKUserScript(source: "window.northSave = " + string,
-        injectionTime: .atDocumentStart, forMainFrameOnly: true))
-    }
     config.mediaTypesRequiringUserActionForPlayback = []
     if verifying {
       status = 1
@@ -219,15 +217,32 @@ final class GameHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
       NSApp.postEvent(event, atStart: false)
     }
   }
+  // A return to the title reloads the document in the same WKWebView. Read
+  // the current slot on each request, including after a web process restart.
+  func userContentController(
+    _ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
+    replyHandler: @escaping (Any?, String?) -> Void
+  ) {
+    guard message.frameInfo.isMainFrame, let value = message.body as? String else {
+      replyHandler(nil, "Invalid checkpoint request")
+      return
+    }
+    if value == "load" {
+      let data = verifying ? verificationSave : UserDefaults.standard.string(forKey: saveKey)
+      replyHandler(data ?? "", nil)
+    } else if value.hasPrefix("{") && value.utf8.count < 16000 {
+      if verifying { verificationSave = value }
+      else { UserDefaults.standard.set(value, forKey: saveKey) }
+      replyHandler(true, nil)
+    } else {
+      replyHandler(nil, "Invalid checkpoint data")
+    }
+  }
   func userContentController(
     _ userContentController: WKUserContentController, didReceive message: WKScriptMessage
   ) {
     guard message.frameInfo.isMainFrame, let messageText = message.body as? String else { return }
     switch messageText {
-    case let value where value.hasPrefix("saveNorth:"):
-      if !verifying && value.utf8.count < 16000 {
-        UserDefaults.standard.set(String(value.dropFirst("saveNorth:".count)), forKey: "northLine17")
-      }
     case "lock": capture()
     case "unlock": releasePointer()
     case "fullScreen": window.toggleFullScreen(nil)

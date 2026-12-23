@@ -1,3 +1,5 @@
+import { channels, isKnock, replyTo } from './Knock.js'
+
 // A run owns one copy. Clues never occupy space in the tradable inventory.
 export const evidence = [
   {
@@ -24,7 +26,7 @@ export const extraLogs = {
   marketLog: {
     title: '惠万家值班日志',
     speaker: '夜班店长　·　残页',
-    text: '“19:40，有个姓贺的男人开着厢货来提走了十二台播音器和三箱封门胶带，说是滨江雅苑物业演习急用。他走前还问了冷链库里退烧药放在哪层。”',
+    text: '“19:40，贺先生替老周提走十二台喇叭。试音时，孩子那句‘开门’响了六遍。我说带子卡了。他看了一眼表，说，正好七秒。”',
   },
   radioChannels: [
     {
@@ -35,12 +37,12 @@ export const extraLogs = {
     {
       freq: 'FM 94.2　/　十二楼私频',
       speaker: '周守义　·　低声通话',
-      text: '“小满烧到三十九度了，还在数可乐拉环。她说遥遥姐平时最细心，肯定不会上当。岚岚走前留了话，北岸的桥还没完全塌……”',
+      text: '“小满，你把勺子给爷爷。什么？哦，跟遥遥姐玩的敲门游戏。她敲短的，你就敲长的。嗯，敲三下。爷爷记住了。”',
     },
     {
       freq: 'FM 103.2　/　北岸气象台残波',
       speaker: '未知女声　·　杂音断续',
-      text: '“……滋滋……北岸站台还有一列冷藏车未发车……听到请记下频点 103.2、87.6、91.4……别跟着亮灯的空车走……”',
+      text: '“北岸还剩一班车。记下 103.2、87.6、91.4。……等一下，谁把十四号的点名册拿来了？今天才几号？”',
     },
   ],
 }
@@ -81,6 +83,13 @@ export class Story {
   marketLog = false
   radioScanned = 0
   radioAlert = false
+  knock = ''
+  tuneReply(pattern, channel) {
+    if (this.direct || this.route || this.knock || !isKnock(pattern)) return false
+    if (channels(pattern)[channel - 1] !== replyTo(pattern)) return false
+    this.knock = pattern
+    return true
+  }
   prepare(stock, option) {
     if (this.kit || this.ending || ![1, 2, 3].includes(option) || !stock.spend(2)) return false
     this.kit = option

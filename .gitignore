@@ -5,3 +5,8 @@ dist/
 
 release/
 *.log
+
+# Local production files and working drafts
+art/tape-source/
+参考资料/
+剧情/末日囤货_完整剧情剧本与游戏内容设计案.md

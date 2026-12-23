@@ -19,6 +19,58 @@ export class ParticleSystem {
     this.scene = scene
     this.effects = []
   }
+  groundFog() {
+    const bands=Array.from({length:9},(_,i)=>{
+      const vapor=new T.Sprite(new T.SpriteMaterial({
+        map:mist(),color:0xc8deef,transparent:true,depthWrite:false,opacity:.17,
+      }))
+      this.scene.add(vapor)
+      vapor.scale.set(12+i%3*3,1.1+i%4*.3,1)
+      vapor.position.set(0,.18,10-i*3.2)
+      return vapor
+    })
+    this.effects.push(t=>{
+      bands.forEach((s,i)=>{s.position.x=5.4*Math.sin(i*2.4+t*.11)})
+      return true
+    })
+  }
+  shatter(at,height,dir) {
+    const origin=at.clone()
+    if(dir)origin.addScaledVector(dir,-.27)
+    origin.y+=height
+    const chips=new T.InstancedMesh(new T.OctahedronGeometry(1),
+      new T.MeshStandardMaterial({color:0x8fcfe7,roughness:.19,emissive:0x304557}),16)
+    chips.frustumCulled=false
+    const dust=new T.Sprite(new T.SpriteMaterial({map:mist(),color:0xcfefff,depthWrite:false,transparent:true}))
+    dust.position.copy(origin)
+    const paths=Array.from({length:chips.count},()=>new T.Vector3(
+      Math.random()*3-1.5,Math.random()*3.1,Math.random()*3-1.5,
+    ))
+    const shard=new T.Object3D()
+    this.scene.add(chips,dust)
+    this.effects.push(t=>{
+      if(t>.56){
+        this.scene.remove(chips,dust)
+        chips.dispose()
+        chips.geometry.dispose()
+        chips.material.dispose()
+        dust.material.dispose()
+        return false
+      }
+      paths.forEach((v,i)=>{
+        shard.position.copy(origin).addScaledVector(v,t)
+        shard.position.y-=5.8*t*t
+        shard.rotation.set(t*9+i,v.x+t*8,v.z+t*13)
+        shard.scale.set(.022,.051+i%3*.014,.014).multiplyScalar(1-t/.56)
+        shard.updateMatrix()
+        chips.setMatrixAt(i,shard.matrix)
+      })
+      chips.instanceMatrix.needsUpdate=true
+      dust.scale.setScalar(.28+t*1.4)
+      dust.material.opacity=.72*(1-t/.56)
+      return true
+    })
+  }
   absorb(hit, camera) {
     const count = 285,
       geo = new T.BufferGeometry()

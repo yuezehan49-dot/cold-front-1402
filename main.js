@@ -1,7 +1,9 @@
+import { ScenePlow } from './ScenePlow.js'
 import { Arsenal, workshop } from './Arsenal.js'
 import { Melee } from './Melee.js'
 import * as T from 'three'
 import { Instruments } from './Instruments.js'
+import { replyTo } from './Knock.js'
 import { floorAt } from './Footsteps.js'
 import { Rendering } from './Rendering.js'
 import { SceneSupermarket } from './SceneSupermarket.js'
@@ -12,6 +14,7 @@ import { ParticleSystem } from './ParticleSystem.js'
 import { FieldGuide, guideControls } from './FieldGuide.js'
 import { SceneNorth } from './SceneNorth.js'
 import { NorthLine } from './NorthLine.js'
+import { NorthSlot } from './NorthSlot.js'
 import * as north from './NorthPanel.js'
 import { Story, extraLogs } from './Story.js'
 import { StoryPanel } from './StoryPanel.js'
@@ -19,7 +22,7 @@ import { Supplies } from './Rescue.js'
 import { SceneDepot } from './SceneDepot.js'
 import { loadEffects, loadFlare } from './DepotEffects.js'
 import { track, clearTrack, decision } from './DepotHUD.js'
-import { move } from './World.js'
+import { groundY, move, disposeExclusive, share } from './World.js'
 import { drawTitle } from './Title.js'
 
 const desktop = window.webkit?.messageHandlers?.gameHost
@@ -52,7 +55,7 @@ const melee = new Melee(
     if (state === 'north') record()
   },
 )
-const combat = () => state === 'north' || (state === 'depot' && depot?.run.live)
+const combat = () => (state === 'north' && !area.plow) || (state === 'depot' && depot?.run.live)
 function swing(heavy = false) {
   if (!paused && !panel.screen && combat()) melee.begin(kit, heavy)
 }
@@ -67,9 +70,10 @@ function forgeKey(code) {
     const i = Number(key[1]) - 1
     draft = i < 3 ? 3 * Math.floor(draft / 3) + i : (draft % 3) + 3 * (i - 3)
   } else if (code === 'KeyF') {
+    const changed = kit.selected !== draft
     if (!kit.equip(draft))
       return workshop(panel, kit, draft, '还缺 ' + (kit.cost(draft) - kit.parts) + ' 个零件')
-    if (state === 'north') record()
+    if (changed && state === 'north') record()
     panel.close()
     last = performance.now()
     feedback('已装备　' + kit.spec.name)
@@ -94,13 +98,16 @@ const keys = new Set(),
 const ray = new T.Raycaster(),
   centre = new T.Vector2()
 const outline = new T.LineSegments(
-  new T.EdgesGeometry(new T.BoxGeometry()),
-  new T.LineBasicMaterial({
-    color: 0x74e6ff,
-    transparent: true,
-    opacity: 0.78,
-    depthWrite: false,
-  }),
+  // Shared across every scene root — never dispose with a retired area.
+  share(new T.EdgesGeometry(new T.BoxGeometry())),
+  share(
+    new T.LineBasicMaterial({
+      color: 0x74e6ff,
+      transparent: true,
+      opacity: 0.78,
+      depthWrite: false,
+    }),
+  ),
 )
 outline.visible = false
 const tips = (...list) =>
@@ -134,7 +141,15 @@ function updateMission() {
   }
   const store = state === 'store'
   const [title, description] = store
-    ? ['收取 5 组物资', '已收取　' + story.groups + ' / 5　组　·　集齐可得备用电池']
+    ? [
+        '收取 5 组物资',
+        '已收 ' +
+          story.groups +
+          '/5 · 负重减速 ' +
+          Math.round((1 - loadFactor()) * 100) +
+          '%' +
+          (market?.targets.includes(market.cold) ? ' · 后排冷柜 45 秒封冻' : ''),
+      ]
     : home.ending
       ? [story.ending.name + ' · ' + story.ending.title, '看向空处按 F 继续北岸来信，按 R 重玩']
       : !home.secured
@@ -169,11 +184,12 @@ function updateMission() {
       radio('FM 87.6   /   四天后 · 23:40', '“遥遥姐，开门。”　上一世，害死我的声音又响了。', 12)
     }
   }
-  $('tips').innerHTML = store ? tips(['T', '跳至末日'], ...common) : tips(...actions)
+  $('tips').innerHTML = store ? tips(['T', '带物资撤离'], ...common) : tips(...actions)
 }
 
 function openPanel(show) {
-  keys.clear()
+  // Keep physical key state so a held movement key resumes the moment the
+  // panel closes. Movement itself is paused while panel.screen is set.
   drag = false
   highlight(null)
   show()
@@ -285,6 +301,7 @@ function arrival() {
     displayValue = stock.value
     displayTotal = stock.total
     depot.mirror.dispose()
+    disposeExclusive(depot.scene)
     depot = null
     yaw = -0.042
     pitch = -0.203
@@ -303,28 +320,24 @@ function arrival() {
   if (story.ending) openPanel(() => panel.epilogue())
   last = performance.now()
 }
-let run,
-  guide,
-  saved = false
-const saveKey = 'cold-front.north.17'
-let checkpoint
-try {
-  checkpoint = NorthLine.restore(desktop ? window.northSave : localStorage.getItem(saveKey))
-} catch {}
-if (checkpoint) {
-  $('continueNorth').hidden = false
-  $('continueNorth').textContent =
-    '继续北岸来信　/　第 ' + checkpoint.map.day + ' 天 · ' + checkpoint.map.place + '　→'
-}
-function record() {
-  try {
-    const data = run.save()
-    if (desktop) desktop.postMessage('saveNorth:' + data)
-    else localStorage.setItem(saveKey, data)
-    saved = true
-  } catch {
-    saved = false
+let run, guide
+const slot = new NorthSlot(window.webkit?.messageHandlers?.northSlot)
+// WebGL can drop the GPU context on driver resets or heavy VRAM use. Tell the
+// player where their checkpoint stands before the page is refreshed.
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault()
+  const note = $('feedback')
+  if (note) {
+    note.textContent = slot.saved
+      ? '画面已丢失　/　进度已存到本机，刷新页面后可继续北岸来信'
+      : '画面已丢失　/　进度可能未存档，刷新后请先查看 J 手记'
+    note.style.opacity = '1'
+    feedbackEnd = Infinity
   }
+})
+canvas.addEventListener('webglcontextrestored', () => location.reload())
+function record() {
+  return slot.record(run, feedback)
 }
 function title() {
   desktop?.postMessage('unlock')
@@ -346,28 +359,42 @@ guideControls(
 )
 function northHUD() {
   const { map, current } = run
-  $('chapter').textContent = 'Ⅱ　/　' + map.place + '　·　' + map.title
-  $('objective').textContent = current.verb
+  const stage = north.crossings[run.segment]
+  $('chapter').textContent = stage?.[0] ?? 'Ⅱ　/　' + map.place + '　·　' + map.title
+  $('objective').textContent =
+    stage?.[1] ?? (run.platform ? (area.onTrain ? '驾驶除雪车' : '守住车门，迎击两波追兵') : current.verb)
   $('progress').textContent =
-    current.name + '　' + (run.step + 1) + ' / 6　　信件 ' + run.letters.length + ' / 5'
+    (stage
+      ? { cars: 'F 检修梯', roof: '清除车顶追兵', cab: '司机室电台', plow: '积雪 0 / 4' }[run.segment]
+      : current.name) +
+    '　　信件 ' +
+    run.letters.length +
+    ' / 5'
+  if (area.plow) {
+    for (const id of ['radar', 'weapon', 'aim', 'threat', 'hitMark']) $(id).hidden = true
+    $('tips').innerHTML = area.plow.onFoot
+      ? tips(['WASD', '移动'], ['按住 F', '清理锁扣'], ['F', '上车'], ['J', '手记'])
+      : tips(['W S', '加速 / 倒车'], ['A D', '转向'], ['空格', '急刹'], ['F', '上下车'], ['J', '手记'])
+    return
+  }
   $('deadline').textContent = '暴雪第 ' + map.day + ' 天'
   $('time').textContent = (map.temp < 0 ? '−' : '+') + Math.abs(map.temp) + '°C'
   $('tips').innerHTML = tips(
-    ['C', '轻走'],
+    ['C', area.roof ? '稳住' : '轻走'],
     ['R', '投罐'],
     ['空格', '推挡'],
     ['F', '交互'],
-    ['左键', '攻击'],
+    ['1–4', '火瓶 / 喇叭 / 夹 / 照明'],
     ['K', '制作'],
     ['Q', '闪光'],
     ['H', '进食'],
     ['J', '手记'],
-    ['SHIFT', '冲刺'],
+    ['X', '煮汤'],
   )
 }
 function setNorthStart() {
-  player.set(0, 1.58, 14.68)
-  yaw = 0
+  player.copy(area.last)
+  yaw = run.leg === 3 && [2, 5].includes(run.step) ? Math.PI : 0
   pitch = -0.074
   shake = 0
   keys.clear()
@@ -381,7 +408,7 @@ function travel() {
   clearTrack()
   keys.clear()
   highlight(null)
-  $('line').textContent = run.map.title
+  $('line').textContent = north.crossings[run.segment]?.[1] ?? run.map.title
   $('place').textContent = '北岸来信　 / 　第 ' + run.map.day + ' 天　 · 　' + run.map.place
   $('cut').classList.add('show')
   cutAt = clock
@@ -390,14 +417,14 @@ function travel() {
 }
 function startNorth(resume = false) {
   if (panel.screen) panel.close()
-  if (resume && checkpoint) {
-    run = checkpoint
+  if (resume && slot.checkpoint) {
+    run = slot.checkpoint
     kit = run.kit
     stock = run.stock
-    saved = true
+    slot.saved = true
   } else {
     if (!story.ending) stock.store('water', 12)
-    run = new NorthLine(stock, story.ending?.name ?? '接力')
+    run = new NorthLine(stock, story.ending?.name ?? '接力', story.knock)
     run.kit = kit
   }
   displayTotal = stock.total
@@ -424,9 +451,12 @@ function arriveNorth() {
     market.floor.dispose()
     market = null
   }
-  if (area instanceof SceneNorth) area.retire()
+  if (area instanceof SceneNorth || area instanceof ScenePlow) area.retire()
   const resuming = passage === 'resume'
-  area = new SceneNorth(renderer.env, run, sound)
+  area =
+    run.segment === 'plow'
+      ? new ScenePlow(renderer.env, run, sound, feedback)
+      : new SceneNorth(renderer.env, run, sound, feedback, record)
   particles = area.particles
   area.scene.add(outline)
   state = 'north'
@@ -437,10 +467,16 @@ function arriveNorth() {
   $('hud').classList.add('north')
   $('health').hidden = $('radar').hidden = $('aim').hidden = $('returnTitle').hidden = false
   northHUD()
-  openPanel(() => north.brief(panel, run, resuming))
+  openPanel(() => north.brief(panel, run, resuming, slot.protectsPrevious(run)))
   last = performance.now()
 }
-function useNorth(n = 0, field = false) {
+function nextCrossing() {
+  if (run.nextSegment()) {
+    record()
+    travel()
+  }
+}
+function useNorth(n = 0, field = false, reply = '') {
   if (!field && !n && focus?.index === 7) {
     const arch = run.findArchive()
     if (arch) {
@@ -466,17 +502,32 @@ function useNorth(n = 0, field = false) {
     return
   }
   const s = run.current
+  if (!n && run.leg === 0 && run.step === 4 && !area.ward.checked) {
+    keys.clear()
+    highlight(null)
+    area.ward.next()
+    return
+  }
+  if (!n && run.leg === 0 && run.step === 5 && !area.ward.done) {
+    if (area.ward.prep) area.ward.attack()
+    highlight(null)
+    return
+  }
+  if (!n && run.platform && area.onTrain && !area.cab) {
+    if (area.roof && !area.cleared) return feedback('天窗还不能打开，先击退车顶追兵')
+    return nextCrossing()
+  }
   if (!n && run.platform && !area.onTrain) {
     area.protect()
     highlight(null)
-    radio('北岸站  /  周岚', '“转身守住车门！两波追兵都要挡下来。用闪光器，再挥刀！”')
+    radio('北岸站  /  周岚', '“守住车门！第二波有广播体。先引到火桶边化掉冰甲，再绕背砸红灯！”')
     return
   }
   if (!n && (s.puzzle || s.decision)) {
     if (s.puzzle && run.leg) return openPanel(() => instruments.open(panel, run))
     return openPanel(() => north.inquiry(panel, run))
   }
-  let result = run.advance(n)
+  let result = run.advance(n, reply)
   // Receive short radio clues on the move, without a detour to another desk.
   let relay = ''
   if (
@@ -499,7 +550,8 @@ function useNorth(n = 0, field = false) {
   }
   panel.close()
   highlight(null)
-  keys.clear()
+  // Do not wipe held keys here — a movement key pressed before the
+  // interaction panel must keep driving the player after it closes.
   last = performance.now()
   if (result === 'end') {
     sound.dawn()
@@ -513,22 +565,14 @@ function useNorth(n = 0, field = false) {
   area.task.fill = 0
   if (run.gave && s.decision === 'share') area.hearts++
   if (s.loot) sound.collect(1)
-  const echo = s.decision
-    ? s.decision === 'share'
-      ? run.gave
-        ? '门外的四份已经留好。推车被悄悄推了回来，里面多了一块护板。'
-        : '我把吃的装回包里。门外的脚步声渐渐远了。'
-      : run.heat
-        ? '热水流向列车，行李车厢的车门开始解冻。'
-        : '屋顶有电了。我的闪光器接进中继网，充电更快了。'
-    : s.message
+  const echo = run.report(s)
   area.refresh()
   northHUD()
   radio((s.decision ? '林遥' : s.speaker) + (s.loot ? '　 /　物资 +6' : ''), echo + relay, relay ? 13 : 9)
 }
 function northKey(code) {
   const view = panel.screen
-  const n = Number(/^(Digit|Numpad)([123])$/.exec(code)?.[2])
+  const n = Number(/^(Digit|Numpad)([1-4])$/.exec(code)?.[2])
   const accept = ['Space', 'Enter', 'NumpadEnter', 'KeyF'].includes(code)
   if (view) {
     if (code === 'ArrowDown' || code === 'ArrowUp') $('story').scrollTop += code === 'ArrowDown' ? 84 : -84
@@ -541,10 +585,24 @@ function northKey(code) {
       if (instruments.press(code)) return useNorth(instruments.op)
       return
     }
+    if (view === 'callback') {
+      if (code === 'KeyJ') return north.inquiry(panel, run)
+      if (code === 'KeyR') return panel.callback(run.callbackPattern)
+      if (!panel.tap(code)) return
+      if (panel.beats.length < 3) return panel.callback(run.callbackPattern, panel.beats)
+      if (panel.beats !== replyTo(run.callbackPattern))
+        return panel.callback(run.callbackPattern, '', '“等一下，我还没开门。再来一遍，长短要换过来。”')
+      return useNorth(4, false, panel.beats)
+    }
     if (view === 'final') {
       if (code === 'KeyR') return title()
       if (code === 'KeyJ') {
-        run = NorthLine.restore(beforeFinal)
+        const back = NorthLine.restore(beforeFinal)
+        if (!back) {
+          feedback('无法恢复终章前的进度　/　按 R 返回标题')
+          return
+        }
+        run = back
         stock = run.stock
         area.run = run
         kit = run.kit
@@ -554,25 +612,43 @@ function northKey(code) {
     }
     if (view === 'down') {
       if (code !== 'KeyF') return
-      setNorthStart()
       area.reset()
+      setNorthStart()
       melee.reset()
       northHUD()
     } else if (view === 'choice' || view === 'puzzle') {
       if (n) {
+        if (n === 4 && !run.platform) return
         if (run.current.decision === 'final') beforeFinal = run.save()
+        if (n === 4 && run.canCall) return panel.callback(run.callbackPattern)
         return useNorth(n)
       }
       if (code !== 'KeyJ') return
       run.digits = ''
     } else if (view === 'fieldlog' && code === 'KeyL') return north.letters(panel, run)
-    else if (view === 'letters' && code === 'KeyJ') return north.journal(panel, run, saved)
+    else if (view === 'letters' && code === 'KeyJ') return north.journal(panel, run, slot)
     else if (!accept && code !== 'KeyJ') return
     panel.close()
     last = performance.now()
     return
   }
-  if (code === 'KeyJ') return openPanel(() => north.journal(panel, run, saved))
+  if (code === 'KeyJ') return openPanel(() => north.journal(panel, run, slot))
+  if (area.plow) {
+    if (code === 'KeyF') {
+      const action = area.interact(player)
+      if (action === 'board') return nextCrossing()
+      if (action === 'exit') {
+        yaw = area.plow.stepSide * 0.047
+        pitch = -0.23
+      }
+      if (action === 'exit' || action === 'return') {
+        keys.clear()
+        northHUD()
+      }
+    }
+    return
+  }
+  if (n) return feedback(area.field.throw(n - 1, player, cam))
   if (code === 'KeyR') return feedback(area.throwCan(player, cam))
   if (code === 'Space') return feedback(melee.attack ? '挥击后再推挡' : area.push(player, cam))
   if (code === 'KeyQ') {
@@ -581,8 +657,9 @@ function northKey(code) {
   }
   if (code === 'KeyV') return feedback(area.pulseScan(player))
   if (code === 'KeyX') {
+    const before = stock.total
     const msg = area.warmDrink()
-    if (msg.startsWith('物资')) record()
+    if (stock.total < before) record()
     return feedback(msg)
   }
   if (code === 'KeyH') {
@@ -594,6 +671,11 @@ function northKey(code) {
     return feedback('物资 −1　/　体力 +1')
   }
   if (code === 'KeyF') {
+    if (focus?.type) {
+      const f = focus
+      highlight(null)
+      return feedback(area.field.use(f, player))
+    }
     if (focus?.index >= 6) return useNorth()
     if (area.task.divert) return feedback(area.throwCan(player, cam))
     if (area.task.repair) {
@@ -674,6 +756,7 @@ function look(dx, dy) {
 function pause() {
   if (paused || state === 'intro' || state === 'guide') return
   paused = true
+  if (panel.screen === 'splice') panel.deck.cancelDrag()
   keys.clear()
   drag = false
   $('pause').hidden = false
@@ -696,6 +779,9 @@ function enter(direct = false) {
   $('pause').hidden = true
   $('hud').hidden = ['cut', 'passage', 'travel'].includes(state) || !$('decision').hidden || !!panel.screen
   paused = false
+  if (panel.screen !== 'splice') lockLook()
+}
+function lockLook() {
   if (desktop) return desktop.postMessage('lock')
   try {
     const pending = canvas.requestPointerLock()
@@ -717,10 +803,21 @@ if (desktop) {
 $('sequel').onclick = () => enter(true)
 $('play').onclick = () => enter()
 $('resume').onclick = () => enter()
+let restoreLook = false
+panel.editPointer = (editing) => {
+  keys.clear()
+  drag = false
+  clickStart = null
+  if (editing) {
+    restoreLook = !!desktop || document.pointerLockElement === canvas
+    if (desktop) desktop.postMessage('unlock')
+    else if (document.pointerLockElement) document.exitPointerLock()
+  } else if (restoreLook && !paused) lockLook()
+}
 document.addEventListener('pointerlockchange', () => {
   const hadLock = locked
   locked = document.pointerLockElement === canvas
-  if (hadLock && !locked) pause()
+  if (hadLock && !locked && panel.screen !== 'splice') pause()
 })
 window.addEventListener('blur', pause)
 document.addEventListener('visibilitychange', () => {
@@ -748,7 +845,7 @@ function transition() {
   until = 0
   state = 'cut'
   $('receipt').hidden = $('radio').hidden = true
-  if (story.bonus) {
+  if (story.groups >= 5) {
     $('line').textContent = '五组到手。箱底还有一块备用电池。'
     $('place').textContent = '货梯续航 +8 秒　 / 　三天后　滨江雅苑 1402'
   } else if (story.bill) {
@@ -784,6 +881,17 @@ function interact() {
   if (!focus) return
   if (state === 'store') {
     const item = focus
+    if (item.kind === 'cold') {
+      if (until <= 45) return feedback('锁芯已经冻死')
+      stock.store('oil', 1)
+      kit.parts += 3
+      market.targets.splice(market.targets.indexOf(item), 1)
+      market.coldLamp.visible = false
+      sound.collect(1)
+      highlight(null)
+      updateMission()
+      return feedback('应急冷柜 · 花生油 ×1，零件 +3')
+    }
     if (item.kind === 'marketLog') {
       story.marketLog = true
       stock.store('water', 4)
@@ -852,6 +960,9 @@ window.addEventListener('keydown', (e) => {
     (state !== 'intro' && !paused && ['Space', 'Enter', 'NumpadEnter', 'Escape'].includes(e.code))
   )
     e.preventDefault()
+  // Track physical key state even for repeats and while a panel is open, so
+  // a held movement key is live again as soon as the panel closes.
+  keys.add(e.code)
   if (e.repeat) return
   if (e.code === 'KeyM') {
     toggleMute()
@@ -859,6 +970,14 @@ window.addEventListener('keydown', (e) => {
   }
   if (state === 'intro' || state === 'guide' || paused) return
   if (e.code === 'Escape') return pause()
+  if (state === 'north' && area.ward?.inspecting) {
+    const n = Number(/^(?:Digit|Numpad)([123])$/.exec(e.code)?.[1])
+    if (n && area.ward.answer(n)) {
+      feedback('核对正确 ' + area.ward.correct + ' / 3　·　追兵延迟入场')
+      useNorth()
+    }
+    return
+  }
   if (panel.screen === 'forge') return forgeKey(e.code)
   if (!panel.screen && !browsing && (combat() || state === 'room') && e.code === 'KeyK') {
     if (melee.attack) return feedback('收势后再制作')
@@ -904,7 +1023,28 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyT') transition()
   if (e.code === 'KeyF' && state === 'store') interact()
+  if (browsing && /^(Digit|Numpad)[1-4]$/.test(e.code)) {
+    home.inspect = false
+    feedback(home.surveillance.select(Number(e.code.at(-1)) - 1))
+    monitorTips()
+    return
+  }
   if (browsing && e.code === 'Space') {
+    const feed = home.surveillance
+    if (feed.channel) {
+      if (feed.marked === '432') return feedback('已复原监控时间线')
+      if (feed.mark()) {
+        kit.parts += 2
+        feedback('时间线已拼合 · 贺川运喇叭、换录带、小满在十二楼发烧。零件 +2')
+      } else
+        feedback(
+          feed.marked
+            ? '已标记 CAM-0' + (feed.channel + 1) + '　·　按时间继续'
+            : '顺序不对，从最早的画面开始',
+        )
+      monitorTips()
+      return
+    }
     home.inspect = !home.inspect
     if (home.inspect && !story.order && !home.ending) {
       story.order = true
@@ -915,6 +1055,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyF' && state === 'room') {
     if (browsing) {
       home.browsing = browsing = false
+      home.surveillance.select(0)
       if (story.order && !home.ending) feedback('调拨单已存入 J 手记　/　签收人是贺川')
       highlight(null)
       updateMission()
@@ -931,22 +1072,26 @@ function highlight(target) {
   focus = target
   $('prompt').hidden = !focus
   $('aim').classList.toggle('active', !!focus)
-  outline.visible = !!target
+  outline.visible = !!target?.hit && state !== 'north'
   if (!target) return
   $('subject').textContent = target.label
   $('verb').textContent = target.verb
   $('key').textContent = target.key
+  if (!target.hit) return
   target.hit.matrixWorld.decompose(outline.position, outline.quaternion, outline.scale)
   outline.scale.multiplyScalar(1.009)
 }
+const aimList = []
 function aim() {
   cam.updateMatrixWorld()
   ray.setFromCamera(centre, cam)
   ray.far = state === 'store' ? 4.8 : state === 'depot' ? 3.32 : 3.95
-  const hits = ray.intersectObjects(
-    area.targets.filter((t) => !t.face || ray.ray.direction.dot(t.face) < -0.08).map((t) => t.hit),
-    false,
-  )
+  // Reuse one buffer instead of allocating filter+map arrays every frame.
+  aimList.length = 0
+  for (const t of area.targets) {
+    if (!t.face || ray.ray.direction.dot(t.face) < -0.08) aimList.push(t.hit)
+  }
+  const hits = ray.intersectObjects(aimList, false)
   const next = area.targets.find((t) => t.hit === hits[0]?.object) || null
   if (next !== focus) highlight(next)
 }
@@ -976,9 +1121,20 @@ function updateHud(dt) {
 function monitorTips() {
   $('tips').innerHTML = tips(
     ['F', '离开监控'],
-    ['SPACE', home.inspect ? '查看楼道' : '放大门贴'],
+    ['1–4', '切监控'],
+    [
+      'SPACE',
+      home.surveillance.channel
+        ? '按时间标记 ' + home.surveillance.marked.length + '/3'
+        : home.inspect
+          ? '查看楼道'
+          : '放大门贴',
+    ],
     ['J', home.inspect && story.order ? '调拨单已存入手记' : '手记'],
   )
+}
+function loadFactor() {
+  return Math.max(0.68, 1 - stock.total / 790)
 }
 function camera(dt) {
   if (state === 'intro') {
@@ -997,7 +1153,7 @@ function camera(dt) {
     if (!$('hud').classList.contains('watch')) monitorTips()
     $('hud').classList.add('watch')
   } else {
-    if ($('aim').hidden) {
+    if ($('aim').hidden && !area.plow) {
       $('aim').hidden = false
       $('hud').classList.remove('watch')
       updateMission()
@@ -1017,9 +1173,12 @@ function camera(dt) {
         dir
           .applyAxisAngle(T.Object3D.DEFAULT_UP, yaw)
           .multiplyScalar(
-            dt * (quiet ? 1.34 : sprint ? 4.66 : 2.77) * (state === 'north' ? area.coldFactor : 1),
+            dt *
+              (quiet ? 1.34 : sprint ? 4.66 : 2.77) *
+              (state === 'north' ? area.coldFactor : state === 'store' ? loadFactor() : 1),
           ),
       )
+    if (state === 'north') player.y = 1.58 + groundY(area, player.x, player.z)
     const metres = Math.hypot(player.x - oldX, player.z - oldZ)
     const moving = metres > 0.0001
     pace = !moving ? 'still' : quiet ? 'quiet' : sprint ? 'run' : 'walk'
@@ -1071,6 +1230,13 @@ function frame(now) {
     return
   }
   if (state === 'store') {
+    if (until > 45 && until - elapsed <= 45 && market.targets.includes(market.cold)) {
+      market.coldLamp.visible = false
+      market.targets.splice(market.targets.indexOf(market.cold), 1)
+      if (focus === market.cold) highlight(null)
+      updateMission()
+      feedback('后排应急冷柜已封冻')
+    }
     until -= elapsed
     if (until <= 0) transition()
   }
@@ -1094,13 +1260,29 @@ function frame(now) {
     }
   }
   renderer.adapt(area.scene, elapsed)
+  if (state === 'north' && area.ward?.inspecting) {
+    melee.reset()
+    area.ward.view(dt, cam)
+    renderer.draw(area.scene, clock)
+    return
+  }
+  if (state === 'north' && area.plow) {
+    if (area.plow.onFoot) camera(dt)
+    area.update(dt, player, cam, keys)
+    if (!area.hearts) openPanel(() => north.down(panel, run, false))
+    updateHud(dt)
+    particles.update(dt)
+    renderer.draw(area.scene, clock)
+    return
+  }
   camera(dt)
   if (state === 'north') {
-    area.update(dt, player, cam, pace, keys.has('KeyF'))
+    area.update(dt, player, cam, pace, keys.has('KeyF'), keys.has('KeyC'))
     if (area.hearts > 0 && area.task.ready) {
       area.task.ready = false
       useNorth(0, true)
     }
+    if (state !== 'north') return
     if (area.hearts <= 0) openPanel(() => north.down(panel, run, area.expired))
     else if (!panel.screen) {
       const next = area.near(player)
@@ -1128,7 +1310,16 @@ async function init() {
   report('initialising')
   drawTitle($('title'))
   $('loading').textContent = '正在载入本地模型…'
-  await assets.preload()
+  const [checkpoint] = await Promise.all([slot.load(), assets.preload()])
+  if (checkpoint) {
+    $('continueNorth').hidden = false
+    $('continueNorth').textContent =
+      '继续北岸来信　/　第 ' +
+      checkpoint.map.day +
+      ' 天 · ' +
+      (north.crossings[checkpoint.segment]?.[0] ?? checkpoint.map.place) +
+      '　→'
+  }
   const ids = [...assets.loaded.keys()].sort().join(', ')
   report('local models: ' + ids)
   canvas.dataset.models = ids

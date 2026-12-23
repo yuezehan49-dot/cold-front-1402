@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北岸突围 · 末日囤货实机画面</title>
+<style>
+:root{color-scheme:dark;--ice:#9de3e2;--ink:#eff5f4;--dim:#95aeb8;--edge:#334550;--warm:#f8c279}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 20% 35%,#1c3542 0,transparent 58%),#0b131b;color:var(--ink);font:16px/1.75 system-ui,"PingFang SC",sans-serif}
+main{max-width:1450px;width:91%;margin:auto;padding:clamp(18px,3.5vh,52px) 0}
+header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{margin-bottom:2.3vh}header strong{letter-spacing:.12em}header span,footer{color:var(--dim);font-size:13px}
+a{color:var(--ice);text-decoration:none}a:hover{text-decoration:underline}
+section{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(285px,1fr);align-items:center;gap:5vw}
+#hero{width:100%;height:auto;display:block;max-height:68vh;object-fit:contain;box-shadow:0 18px 42px #0003;background:#0d1820}
+small,#count,em{font:500 13px/1.5 ui-monospace,monospace;letter-spacing:.12em}
+small{color:var(--warm)}#count{color:var(--dim)}h1{font-size:clamp(28px,3vw,48px);line-height:1.32;margin:22px 0 18px;text-wrap:balance}
+p{color:#c4d5db;font-size:clamp(16px,1.25vw,20px);margin:0 0 18px;min-height:7.4em}em{color:var(--ice);font-size:15px}
+button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--edge);background:transparent}
+nav{margin-top:clamp(22px,5vh,56px);justify-content:start}nav button{padding:.52em 1.35em;border-radius:3px;font-size:14px}
+button:hover{border-color:var(--ice)}button:focus-visible{outline:2px solid white;outline-offset:2px}
+#thumbs{display:flex;gap:8px;overflow:auto;scrollbar-width:thin;margin:3vh 0 2vh;padding:4px 0}
+#thumbs button{padding:1px;min-width:66px;flex:1;opacity:.56;border:2px solid transparent}
+#thumbs img{display:block;width:100%;aspect-ratio:1.33;object-fit:cover}
+#thumbs button[aria-current=true],#thumbs button:hover{opacity:1;border-color:var(--ice)}
+footer{border-top:1px solid var(--edge);padding-top:12px;flex-wrap:wrap}
+@media(max-width:820px){section{grid-template-columns:1fr;gap:19px}#hero{max-height:47vh}p{min-height:0}header span{display:none}nav{margin-top:18px}h1{margin:8px 0}footer{font-size:12px}}
+</style>
+<main>
+<header><strong>末日囤货　/　北岸突围</strong><span>关卡实录　·　键盘 ← → 翻页</span><a href="../dist/末日囤货.html">打开离线游戏 ↗</a></header>
+<section>
+<a id="original" target="_blank" rel="noopener" title="查看原图"><img id="hero" width="960" height="792"></a>
+<article><div class="line"><small id="place"></small><span id="count"></span></div>
+<h1 aria-live="polite"></h1><p></p><em></em>
+<nav><button id="last">←　上一张</button><button id="next">下一张　→</button></nav>
+</article></section>
+<div id="thumbs" aria-label="按关卡跳转"></div>
+<footer><span>实机画面来自独立测试存档，部分场景已清除追兵以展示环境。点击大图可单独查看。</span><a href="../README.md">游玩说明 ↗</a></footer>
+</main>
+<script>
+const shots=[
+ [
+  "shop",
+  "惠万家",
+  "冷柜先于暴雪封冻",
+  "从堆头右侧绕到超市后排。开局 45 秒内取出一份花生油和三个零件。负重会拖慢你，收满五组物资就会离开商场。",
+  "F 取补给"
+ ],
+ [
+  "tape",
+  "B1 · 广播录音柜",
+  "谁剪掉了后半句？",
+  "在 1402 接来电时选 2，到 B1 把电芯装进配电柜，再按 2。单击波形试听，拖动四段对白还原录音。拼对后再按 F 保存原带。",
+  "1–4 选段　← → 移动　空格连播　F 接带"
+ ],
+ [
+  "ward",
+  "十二楼",
+  "点名册上的第十三行",
+  "小满站在值班台旁，墙上是她画的小船。去左侧病房取护理箱，在床头停稳，等稳定度回到 55% 再输液。",
+  "按住 F 输液"
+ ],
+ [
+  "optic",
+  "十二楼",
+  "门外是谁",
+  "从 1204 的猫眼确认三批来客。留意他的灯帽，回想老周说过的话。每次判断正确都能给撤离多争取一点时间。",
+  "1 放行　2 拒绝　3 递药"
+ ],
+ [
+  "prep",
+  "十二楼",
+  "三十五秒布防",
+  "两扇窗、一条走廊。请老周封住一侧，自己架好绊线。去消防连廊可以提前迎击，守住 26 秒或清掉这批追兵就能撤离。",
+  "F 封窗、架线、提前迎击"
+ ],
+ [
+  "street",
+  "封锁的南街",
+  "穿过 17 路公交",
+  "沿着高架桥找 017 号救护车。车厢里藏着伏地者，行车记录卡旁的撬棍能打开侧门。也可以贴着桥墩绕过去。",
+  "C 轻走　F 撬门"
+ ],
+ [
+  "patrol",
+  "封锁的南街",
+  "让清户队顾不上你",
+  "清户队会优先对付靠近的感染者。拉响巡逻车警报，或者把定时喇叭投到掩体后面，趁他们交战时去车尾核对号码。",
+  "2 喇叭　R 空罐"
+ ],
+ [
+  "heat",
+  "滨江供热站",
+  "顺着黄线上楼",
+  "先敲一层红阀，再去二层找蓝阀和总阀。喷出的蒸汽能融掉追兵的冰甲。三层的备用机组决定电力送往哪里。",
+  "F 敲阀　Z 重击"
+ ],
+ [
+  "aerial",
+  "北岸广播塔",
+  "把天线转向北岸",
+  "四段折返栈桥一直通到三十米高处。站在离天线 3 到 16 米的地方，对准光环，再按住 F 转动天线。",
+  "按住 F 转动"
+ ],
+ [
+  "bridge",
+  "北岸广播塔",
+  "风起前的冰棱",
+  "将追兵引入橙色圈内，投罐击中绞盘，趁冰棱落下时穿过栈桥。风雪变白时，信号弹能帮你认清路线。",
+  "R 投罐　4 信号弹"
+ ],
+ [
+  "station",
+  "北岸总站",
+  "六点十二分",
+  "周岚在等你。升起桥面后回到列车旁，击退两波追兵。把冻核清道夫引到火桶边融冰，绕到背后击碎红灯。等乘客上车后，按 F 接管除雪车。",
+  "Q 闪光　Z 重击"
+ ],
+ [
+  "plow",
+  "跨江桥 · 除雪车 06",
+  "一百六十八米",
+  "四道积雪，三处水泥墩。保持至少 16 km/h 撞开雪堆，看到绿色箭头就提前转向。车体损坏后可从桥头重试。",
+  "W 加速　S 倒车　A / D 转向　空格急刹"
+ ],
+ [
+  "deice",
+  "跨江桥 · 铲刀",
+  "第二道雪堆",
+  "下车，沿车身走到发蓝光的锁扣旁。先融开一边，再绕过铲刀清理另一边。两边都解冻后，回到车门旁上车。",
+  "F 上下车　按住 F 除冰"
+ ],
+ [
+  "train",
+  "北岸 017",
+  "开上第一跨",
+  "017 已经上桥，载着住户的客车还在等待调度。穿过客车和冷藏车，过了门框再关门，能给自己留出十五秒。",
+  "F 开关隔门"
+ ],
+ [
+  "frost",
+  "北岸 017",
+  "一大一小两只手印",
+  "铁架从车窗外一节节掠过。车轮每压过一次接缝，行李架都跟着轻颤。天快亮了。",
+  "鼠标 环顾"
+ ],
+ [
+  "cargo",
+  "北岸 017",
+  "过道里的干冰管",
+  "冷藏车入口很窄，追兵逼近时再放出干冰。附近的追兵会冻住五秒。气动隔门关上以后，干冰也过不去。",
+  "F 放干冰　空格 推挡"
+ ],
+ [
+  "ladder",
+  "北岸 017 · 设备车",
+  "前门卡死了",
+  "沿过道走到底。蓝色气瓶之间有一架黄梯子，过了这架梯子就是车顶。",
+  "F 翻上车顶"
+ ],
+ [
+  "roof",
+  "北岸 017 · 车顶",
+  "风从江上来",
+  "三名追兵堵在通往司机室的路上。留意红白风向旗和倒计时。横风每八秒换一次方向，提前两秒预警。",
+  "按住 C 稳住身体"
+ ],
+ [
+  "gust",
+  "北岸 017 · 车顶",
+  "借一阵横风",
+  "风快到时，用闪光或干冰让敌人失去平衡。避开会挡风的风机，连破门工也能被吹下去。击退三名追兵后，从蓝色天窗下去。",
+  "Q 闪光　F 放干冰"
+ ],
+ [
+  "cab",
+  "北岸 017",
+  "灯塔亮了",
+  "在司机室接通调度电台。谁上车、谁留下，还有能不能把电话打回第七夜，取决于这一路带来的物资、信件和选择。",
+  "F 接通调度"
+ ]
+]
+const el=selector=>document.querySelector(selector)
+const path=n=>'北岸突围/'+n+'.webp'
+let current=0
+const thumbs=shots.map(([id,stage,name],i)=>{
+ const button=document.createElement('button'),photo=new Image()
+ photo.src=path(id)
+ photo.alt=button.title=stage+' · '+name
+ button.append(photo)
+ button.onclick=()=>show(i)
+ el('#thumbs').append(button)
+ return button
+})
+function show(pos){
+ current=(pos+shots.length)%shots.length
+ const [id,place,title,copy,controls]=shots[current]
+ el('#original').href=el('#hero').src=path(id)
+ el('#hero').alt=title
+ el('#place').textContent=place
+ el('#count').textContent=String(current+1).padStart(2,'0')+' / '+shots.length
+ el('h1').textContent=title
+ el('p').textContent=copy
+ el('em').textContent=controls
+ thumbs.forEach((b,n)=>b.setAttribute('aria-current',n===current))
+ const holder=el('#thumbs'),button=thumbs[current]
+ holder.scrollLeft=button.offsetLeft-holder.offsetLeft-(holder.clientWidth-button.offsetWidth)/2
+}
+el('#next').onclick=()=>show(current+1)
+el('#last').onclick=()=>show(current-1)
+onkeydown=e=>{if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1)}
+show(Math.max(0,shots.findIndex(([id])=>id===location.hash.slice(1))))
+</script>
+</html>

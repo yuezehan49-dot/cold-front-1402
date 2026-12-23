@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Reflector } from 'three/addons/objects/Reflector.js'
-import { cacheReflection } from './World.js'
+import { cacheReflection, share } from './World.js'
 import { clouds } from './SurfaceLab.js'
 
 // The projected mirror image moves with the camera. Roughness, ripples and
@@ -33,7 +33,7 @@ export function floorReflection(parent, w, d, z, depot) {
     clipBias: 0.0015,
   })
   const m = mirror.material
-  m.uniforms.surfaceMap = { value: (mask ??= wetness()) }
+  m.uniforms.surfaceMap = { value: (mask ??= share(wetness())) }
   m.uniforms.warehouse = { value: depot ? 1 : 0 }
   m.vertexShader =
     'varying vec2 surfaceUV;\n' +

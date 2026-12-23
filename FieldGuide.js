@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { infectedRig } from './HallActors.js'
-import { group, box, pbr, glow } from './World.js'
+import { group, box, pbr, glow, disposeExclusive } from './World.js'
 
 import { roles } from './InfectedRoles.js'
 
@@ -16,10 +16,10 @@ export class FieldGuide {
     scene.environment = env
     scene.environmentIntensity = 0.17
     scene.fog = new T.FogExp2(0x122128, 0.19)
-    scene.add(new T.HemisphereLight(0xd4e3ff, 0xad826d, 0.46))
+    scene.add(new T.HemisphereLight(0xd4e3ff, 0x745951, 0.36))
     for (const [color, intensity, x, y, z] of [
-      [0xffe1c6, 2.5, 2, 2, 2],
-      [0x94e6ff, 4.4, -2, 1, -1.8],
+      [0xffe1c6, 2.15, 2, 2, 2],
+      [0x94e6ff, 3.55, -2, 1, -1.8],
       [0xffb885, 2, 1, 1, -1.4],
     ]) {
       const light = new T.DirectionalLight(color, intensity)
@@ -63,12 +63,15 @@ export class FieldGuide {
       if (head) {
         const viewPoint = this.focus.set(
           0,
-          [0.063, 0.067, 0.056, 0.071, 0.081, 0.068, 0.068, 0.066][i],
-          [0.121, 0.106, 0.135, 0.07, 0.082, 0.076, 0.076, 0.076][i],
+          [0.063, 0.067, 0.056, 0.071, 0.081, 0.068, 0.068, 0.066, 0.072][i],
+          [0.121, 0.106, 0.135, 0.07, 0.082, 0.076, 0.076, 0.076, 0.105][i],
         )
         this.target.copy(head.localToWorld(viewPoint))
       } else this.target.set(0, 1.52, 0)
       const height = roles[i].height
+      // On the reverse, frame the transmitter instead of looking through it
+      // at the face. Ease between views while dragging the turntable.
+      const pack = i === 8 ? T.MathUtils.smoothstep(-Math.cos(this.angle), 0, 0.9) : 0
       const d =
         this.zoom === 0
           ? Math.max(
@@ -77,19 +80,30 @@ export class FieldGuide {
               (i === 7 ? 4.1 : 3.25) / cam.aspect,
             )
           : this.zoom === 1
-            ? 1.43
-            : 0.675
+            ? (i === 8 ? 1.78 : 1.43) + pack * 1.14
+            : (i === 8 ? 0.83 : 0.675) + pack * 0.92
       if (!this.zoom) {
         const travel = this.pose === 2 ? (i === 7 ? 0.36 : 0.54) : 0.08
         this.target.set(travel * Math.sin(this.angle), height * 0.5, travel * Math.cos(this.angle))
       }
-      this.target.y = this.zoom === 0 ? height * 0.5 : this.target.y - [0, 0.092, 0.006][this.zoom]
+      if (this.zoom) this.target.y -= [0, 0.092, 0.006][this.zoom] + pack * 0.035
       this.target.x -= Math.min(0.12, cam.aspect * 0.106) * d
       cam.position.copy(this.target).add(new T.Vector3(0, 0.019, d))
       cam.fov = 32
       cam.lookAt(this.target)
       cam.updateProjectionMatrix()
     }
+  }
+  // Drop cloned figure rigs (and their exclusive materials) when the guide
+  // closes so the next district can claim the VRAM. The shell walls and
+  // lights use shared caches and stay.
+  retire() {
+    for (const r of this.list) {
+      if (!r) continue
+      disposeExclusive(r.actor)
+      r.actor.removeFromParent()
+    }
+    this.list = []
   }
 }
 
@@ -131,6 +145,7 @@ export function guideControls(open, close) {
   el('guideExit').onclick = () => {
     el('guide').hidden = true
     el('intro').hidden = false
+    guide?.retire?.()
     guide = null
     close()
   }
@@ -150,6 +165,6 @@ export function guideControls(open, close) {
     if (e.code === 'Escape') el('guideExit').click()
     if (e.code === 'ArrowRight') select(guide.index + 1)
     if (e.code === 'ArrowLeft') select(guide.index - 1)
-    if (/^Digit[1-8]$/.test(e.code)) select(Number(e.code.at(-1)) - 1)
+    if (/^Digit[1-9]$/.test(e.code)) select(Number(e.code.at(-1)) - 1)
   })
 }

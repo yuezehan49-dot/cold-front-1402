@@ -30,7 +30,7 @@ const el = (id) => document.getElementById(id)
 const fmt = (n) => (n / 10).toFixed(1)
 export class Instruments {
   open(panel, run) {
-    this.op = new FieldOperation(run.leg)
+    this.op = new FieldOperation(run.leg, run.knock)
     this.sound = panel.sound
     this.beat = -1
     const [name, who, line, keys] = modes[run.leg]
@@ -41,7 +41,9 @@ export class Instruments {
       '<div class="quote"><b>' +
         who +
         '</b><span>' +
-        line +
+        (run.leg === 3 && run.knock
+          ? '第一串是我在 1402 亲手敲的。有人把那晚的信号存了下来。等每段播完，照原样敲回去。'
+          : line) +
         '</span></div>' +
         '<canvas id="device" width="1200" height="376"></canvas><div id="deviceTip"></div>',
       '<span>' + keys + '</span><span><kbd>J</kbd>返回</span>',
@@ -56,14 +58,10 @@ export class Instruments {
       const i = Math.floor(op.elapsed / 0.76)
       if (i !== this.beat && i < op.pattern.length) {
         this.beat = i
-        this.knock(op.pattern[i])
+        this.sound.knock(op.pattern[i])
       }
     }
     this.draw()
-  }
-  knock(n) {
-    this.sound.play('woodhit', 0.32, n === 1 ? 1.12 : 0.58)
-    if (n === 2) this.sound.hiss(224, 102, 0.57, 0.23, 0, true, 0.8)
   }
   press(code) {
     const op = this.op,
@@ -71,7 +69,7 @@ export class Instruments {
     const result = op.input(code)
     if (!result) return
     if (op.leg === 3 && (result === 'tap' || result === 'pass' || result === 'done'))
-      this.knock(['ArrowLeft', 'KeyA'].includes(code) ? 1 : 2)
+      this.sound.knock(['ArrowLeft', 'KeyA'].includes(code) ? 1 : 2)
     if (result !== 'move' && op.leg !== 3) this.sound.relay(result !== 'miss')
     if (result === 'done') return true
     if (prev !== op.stage || result === 'miss' || result === 'repeat') this.beat = -1

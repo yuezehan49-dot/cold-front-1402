@@ -11,23 +11,42 @@ import { legs } from '../NorthLine.js'
 // Exercise the production geometry and skin decoder. Textures are checked in
 // the WebGL tests. Node does not have a native ImageBitmap implementation.
 globalThis.self = globalThis
+// GLTFLoader probes WebP support with a 1x1 image before calling createImageBitmap.
+globalThis.Image = class {
+  height = 1
+  set src(value) {
+    assert.match(value, /^data:image\/webp/)
+    queueMicrotask(() => this.onload())
+  }
+}
 globalThis.createImageBitmap = async () => ({ width: 1, height: 1 })
 
-test('Eight independently skinned models, bounded patrol cost and usable animation poses', async () => {
+test('Nine independently skinned models, bounded patrol cost and usable animation poses', async () => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const faces = []
   const names = roles.map((r) => modelFiles[r.model])
-  assert.equal(new Set(names).size, 8)
+  assert.equal(new Set(names).size, 9)
   for (const [id, name] of names.entries()) {
     const bytes = await readFile(new URL('../public/models/' + name, import.meta.url))
     const data = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
     const { scene, animations, asset } = await loader.parseAsync(data, '')
     assert.match(asset.copyright, /vinish.dev .*CC BY 4.0/)
-    let count = 0
+    let count = 0,
+      passes = 0
+    const header = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)))
+    assert.ok(header.extensionsRequired.includes('EXT_meshopt_compression'))
+    assert.ok(header.images.length === 3 && header.images.every((im) => im.mimeType === 'image/webp'))
+    assert.ok(bytes.length < 1024 * 1024)
+    assert.match(asset.copyright, /Lee Perry-Smith/)
     scene.traverse((o) => {
       if (!o.isSkinnedMesh) return
-      const { skinWeight, skinIndex } = o.geometry.attributes
+      passes++
+      const { skinWeight, skinIndex, _surface, position } = o.geometry.attributes
       assert.equal(skinIndex.count, skinWeight.count)
+      assert.equal(_surface.count, position.count, name)
+      assert.equal(_surface.itemSize, 4)
+      assert.equal(_surface.normalized, false)
+      assert.ok(_surface.array instanceof Uint8Array)
       for (let i = 0; i < skinIndex.count; i++) {
         let sum = 0
         for (let k = 0; k < 4; k++) {
@@ -38,7 +57,8 @@ test('Eight independently skinned models, bounded patrol cost and usable animati
       }
       count += o.geometry.index.count / 3
     })
-    assert.ok(count > 15000 && count < 50000, name)
+    assert.ok(count >= 10000 && count <= 15000, name)
+    assert.equal(passes, [3, 8].includes(id) ? 2 : 1)
     faces.push(count)
     const mixer = new AnimationMixer(scene)
     for (const move of ['Idle', 'Attack', 'Hit', ...(id === 7 ? ['Crawl'] : ['Walk', 'Run', 'Scream'])]) {
@@ -58,11 +78,14 @@ test('Eight independently skinned models, bounded patrol cost and usable animati
       }
     }
   }
-  for (const leg of legs) assert.ok(leg.patrol.reduce((sum, id) => sum + faces[id], 0) < 200000, leg.title)
+  for (const leg of legs) {
+    assert.ok(leg.patrol.reduce((sum, id) => sum + faces[id], 0) <= 70000, leg.title)
+    if (leg.boss !== undefined)
+      assert.ok(leg.patrol.slice(1).reduce((sum, id) => sum + faces[id], faces[leg.boss]) <= 70000)
+  }
 })
 
 import { InfectedMotion, offhand, strikePose, stepIn } from '../InfectedMotion.js'
-import { sculptFace } from '../InfectedSkin.js'
 import { Group, InstancedMesh, Matrix4, BoxGeometry, MeshStandardMaterial } from 'three'
 import { platformCrates } from '../NorthArt.js'
 
@@ -78,10 +101,11 @@ test('Stride follows actual travel, limbs stay finite and either hand reaches on
       mixer = new AnimationMixer(actor)
     actor.updateMatrixWorld(true)
     actor.traverse((m) => {
-      if (m.isSkinnedMesh && /^(North_|Skin_|Eye$|Gum$|Teeth$)/.test(m.material.name)) {
-        sculptFace(m, id)
-        const { skinWeight, anatomy } = m.geometry.attributes
-        assert.equal(anatomy.count, skinWeight.count)
+      if (m.isSkinnedMesh) {
+        const { skinWeight, _surface, color, normal } = m.geometry.attributes
+        assert.equal(_surface.count, skinWeight.count)
+        assert.equal(_surface.itemSize, 4)
+        assert.ok(normal.array.every(Number.isFinite) && color.array.every(Number.isFinite))
         for (let i = 0; i < skinWeight.count; i++) {
           const w = skinWeight.getX(i) + skinWeight.getY(i) + skinWeight.getZ(i) + skinWeight.getW(i)
           assert.ok(Math.abs(w - 1) < 0.02)

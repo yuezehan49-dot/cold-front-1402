@@ -1,13 +1,14 @@
+import { roofPrompt } from './Roof.js'
 import * as T from 'three'
-import { group, ring, box, rod, glow, pbr } from './World.js'
+import { group, ring, box, rod, glow, pbr, sameFloor } from './World.js'
 import { range, clear } from './Pursuit.js'
 
 export const plans = [
-  '护送药箱　/　跑动和受击会让药瓶晃动。停下稳住药箱，到床边按住 F 输液。',
-  '声东击西　/　从岗亭侧面朝街心发光圈投罐，趁丧尸被引开取车号。调频后限时断电。',
-  '抢修管网　/　避开喷汽口，用手中武器依次敲开红、蓝阀，再去总阀稳压。',
-  '远距测向　/　在 3 至 16 米处瞄准两座天线上的光环，按住 F 接收回波。',
-  '守卫末班车　/　升桥后守住车门，击倒两波追兵。带上长柄武器防止被围。',
+  '护送药箱，床边按住 F 输液。到 1204 查验三批访客，答对可拖慢追兵。用 35 秒钉窗拉绊线，守到病人撤走。',
+  '找行车记录卡旁的撬棍能开公交侧门，也可从侧巷绕行。清户队守着 017 救护车，可悄悄取车号，也可拉响警报或投喇叭引尸。调频后冲向广播桩。',
+  '一层敲开红阀，沿黄线去二层找蓝阀、总阀，三层给机组送电。蒸汽能融冰，配电箱能让积水通电。',
+  '沿四段折返坡道上行。在距天线 3 至 16 米处瞄准光环，按住 F 转动天线。白化时按 4 发信号弹，或等风止。',
+  '升桥后守住车门，击倒两波追兵。广播体靠近火桶会融冰，绕背重击红灯。驾驶除雪车开路，穿过车厢，从检修梯上车顶。',
 ]
 const el = (id) => document.getElementById(id)
 const mint = glow(0x62fff1, 2.1)
@@ -33,23 +34,10 @@ export class Assignment {
     this.scope = group(area.scene)
     this.dir = new T.Vector3()
     if (this.leg === 1) {
-      this.bait = new T.Vector3(0, 0.07, 1.9)
-      for (let i = 0; i < 3; i++)
-        ring(this.scope, i === 1 ? orange : mint, 1.57 + i * 0.12, 0.027, 0, i * 0.04, 0)
-      for (let i = 0; i < 12; i++)
-        box(
-          this.scope,
-          orange,
-          0.08,
-          0.05,
-          0.29,
-          1.28 * Math.sin(i * 0.524),
-          0.018,
-          1.28 * Math.cos(i * 0.524),
-        ).rotation.y = i * 0.524
+      this.bait = new T.Vector3(-2, 0.07, -33.25)
     }
     if (this.leg === 2) {
-      this.valves = [new T.Vector3(-2.02, 1.3, 1.22), new T.Vector3(2.02, 1.3, -1.22)]
+      this.valves = [new T.Vector3(-2, 1.3, 5), new T.Vector3(2, 4.3, -6)]
       this.vents = this.valves.map((v, i) => {
         const col = glow(i ? 0x218dff : 0xee3623, 2)
         const wheel = group(area.scene, v.x, v.y, v.z, i ? -Math.PI / 2 : Math.PI / 2)
@@ -57,7 +45,7 @@ export class Assignment {
         rod(wheel, pbr(0x6e7476, 0.4, 0.75), 0.117, [0, 0, -0.74], [0, 0, 0.025])
         for (let k = 0; k < 3; k++)
           box(wheel, col, 0.58, 0.037, 0.036, 0, 0, 0).rotation.z = (k * Math.PI) / 3
-        const mist = group(area.scene, v.x, 0.1, v.z)
+        const mist = group(area.scene, v.x, v.y - 1.2, v.z)
         const mat = new T.MeshBasicMaterial({
           color: 0xeef4ff,
           transparent: true,
@@ -68,14 +56,14 @@ export class Assignment {
           const puff = new T.Mesh(new T.IcosahedronGeometry(1, 1), mat)
           mist.add(puff)
         }
-        const warning = ring(area.scene, orange, 1.59, 0.021, v.x, 0.033, v.z)
+        const warning = ring(area.scene, orange, 1.59, 0.021, v.x, v.y - 1.267, v.z)
         return { wheel, warning, mist }
       })
       ring(this.scope, mint, 0.43, 0.014, 0, 0, 0).rotation.y = Math.PI / 2
       this.scope.children[0].rotation.x = 0
     }
     if (this.leg === 3) {
-      this.masts = [new T.Vector3(4.24, 3.17, -7.36), new T.Vector3(-4.24, 3.17, 7.36)]
+      this.masts = [new T.Vector3(-7.5, 10.18, -14.35), new T.Vector3(-2.5, 17.68, 14.35)]
       for (const r of [0.36, 0.53]) ring(this.scope, mint, r, 0.017, 0, 0, 0).rotation.x = 0
       for (let j = 0; j < 4; j++)
         box(group(this.scope), orange, 0.04, 0.21, 0.03, 0, 0.6, 0).parent.rotation.z = j * Math.PI * 0.5
@@ -98,7 +86,7 @@ export class Assignment {
     return this.leg === 0 && this.step === 2
   }
   get divert() {
-    return this.leg === 1 && this.step === 1 && !this.diverted
+    return this.leg === 1 && this.step === 1 && !this.diverted && !this.area.raiders
   }
   get repair() {
     return this.leg === 2 && [1, 2].includes(this.step)
@@ -167,7 +155,11 @@ export class Assignment {
         warning.visible = !done && u > 2.35
         mist.visible = !done && hot
         if (!mist.visible) continue
-        if (!a.grace && range(wheel.position, p) < 1.59 && !a.hurt) {
+        for (const e of a.field.around(wheel.position, 1.85)) {
+          a.field.melt(e)
+          if (!e.armoured) e.hp = Math.max(0, e.hp - dt * 55)
+        }
+        if (!a.grace && range(wheel.position, p) < 1.59 && sameFloor(a, wheel.position, p, 1.8) && !a.hurt) {
           a.hearts = Math.max(0, a.hearts - 1)
           a.hurt = 1.64
           a.sound.wound()
@@ -181,7 +173,7 @@ export class Assignment {
     if (this.carry) {
       this.stable = carry(this.stable, dt, pace, a.hurt > 1.56 && !this.hit)
       this.hit = a.hurt > 1
-      const close = range(p, a.goal.center) < 2.42
+      const close = a.near(p) === a.goal
       const can = close && this.stable >= 55 && press
       this.fill = Math.max(0, this.fill + dt * (can ? 0.77 : -0.45))
       this.show(
@@ -203,7 +195,7 @@ export class Assignment {
         can ? 1 : 0.32,
         !can,
       )
-    } else if (this.leg === 1 && this.step === 1) this.show('诱饵已触发 · 去车尾取车号')
+    } else if (this.leg === 1 && this.step === 1) this.show('偷取车号 · 轻走绕行 / 警报引尸 / 正面突入')
     else if (this.repair) {
       const u = steamPhase(t, this.step - 1)
       this.show(
@@ -215,7 +207,8 @@ export class Assignment {
       this.scope.quaternion.copy(cam.quaternion)
       const q = this.marker.center,
         d = range(p, q),
-        locked = signal(p, this.dir, q)
+        locked = signal(p, this.dir, q) && clear(a.blocks, p, q) && Math.abs(q.y - p.y) < 5
+      a.dishes[this.step - 1].rotation.y = this.fill * 2.12
       this.fill = T.MathUtils.clamp(this.fill + (locked && press ? 0.79 : -0.41) * dt, 0, 1)
       this.show(
         d < 3
@@ -225,13 +218,17 @@ export class Assignment {
             : !locked
               ? '瞄准空中的青色光环'
               : press
-                ? '接收回波 ' + Math.round(this.fill * 100) + '%'
+                ? '旋转天线 ' + Math.round(this.fill * 100) + '%'
                 : '已对准 · 按住 F',
         this.fill,
         !locked,
       )
       if (this.fill >= 1) this.ready = true
-    } else if (a.boarding)
+    } else if (a.roof) roofPrompt(this)
+    else if (a.cab) this.show('接通电台 · 决定后车如何过桥')
+    else if (a.ride) this.show('前往设备车检修梯 · F 关门 / 释放干冰', (15 - p.z) / 29)
+    else if (a.whiteout > 0.3) this.show('白化风雪 · 按 4 照明或暂避', a.whiteout, true)
+    else if (a.boarding)
       this.show(
         '第 ' + a.wave + ' 波　/　剩余 ' + a.enemies.filter((e) => e.hp).length + ' 名追兵',
         a.enemies.filter((e) => e.hp).length / (a.wave === 1 ? 2 : 3),

@@ -4,6 +4,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { modelFiles, depotFiles } from './ModelFiles.js'
+import { share } from './World.js'
 
 import { decodeEmbedded } from './Embedded.js'
 
@@ -36,6 +37,28 @@ class AssetRegistry {
               ? await this.loader.parseAsync(decodeEmbedded(source), '')
               : await this.loader.loadAsync(path)
           if (!model.scene) throw Error('Missing scene')
+          // Clones share geometry and materials with this template. Mark them
+          // so a scene teardown never disposes the registry copy.
+          model.scene.traverse((node) => {
+            if (node.geometry) share(node.geometry)
+            const mats = Array.isArray(node.material) ? node.material : node.material ? [node.material] : []
+            for (const mat of mats) {
+              share(mat)
+              for (const slot of [
+                'map',
+                'normalMap',
+                'roughnessMap',
+                'metalnessMap',
+                'emissiveMap',
+                'alphaMap',
+                'aoMap',
+                'envMap',
+                'bumpMap',
+              ]) {
+                if (mat[slot]) share(mat[slot])
+              }
+            }
+          })
           this.loaded.set(key, model)
         } catch (error) {
           console.warn('使用内置几何模型', key, error)

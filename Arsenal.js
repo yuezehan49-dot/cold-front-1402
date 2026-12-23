@@ -10,12 +10,15 @@ export const handles = [
   ['延长柄', '距离 +0.36 米'],
   ['配重环', '伤害 +15，挥击慢 12%'],
 ]
+const specs = Array(9)
 export function blueprint(id) {
-  const head = id % 3,
-    grip = Math.floor(id / 3)
+  const slot = (id % 9 + 9) % 9
+  if (specs[slot]) return specs[slot]
+  const head = slot % 3,
+    grip = Math.floor(slot / 3)
   const [name, damage, reach, speed, dot, limit, price, tip] = heads[head]
-  return {
-    id,
+  return (specs[slot] = {
+    id: slot,
     head,
     grip,
     name,
@@ -26,7 +29,7 @@ export function blueprint(id) {
     dot,
     limit,
     cost: price + (grip ? 1 : 0),
-  }
+  })
 }
 export class Arsenal {
   parts = 5
@@ -55,9 +58,13 @@ export class Arsenal {
     this.parts += 2
     return 2
   }
+  // A malformed kit must never void the rest of the checkpoint. Fall back to
+  // the starter baton with no parts so legs, letters and stock survive.
   static restore(data) {
     const kit = new Arsenal()
     if (data === undefined) return kit
+    const fallback = () => Object.assign(new Arsenal(), { parts: 0 })
+    if (!data || typeof data !== 'object') return fallback()
     const { parts, selected, owned, salvage } = data
     if (
       ![parts, selected, owned, salvage].every(Number.isInteger) ||
@@ -72,7 +79,7 @@ export class Arsenal {
       salvage < 0 ||
       salvage >= 2 ** 30
     )
-      throw Error('Invalid kit')
+      return fallback()
     return Object.assign(kit, { parts, selected, owned, salvage })
   }
 }

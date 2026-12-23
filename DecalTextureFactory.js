@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { random, TAU } from './World.js'
+import { random, share, TAU } from './World.js'
 
 export const PAPER = '#D5D1C7'
 const ink = '#271e1c',
@@ -24,7 +24,7 @@ export function texture(key, w, h, paint) {
   const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 8
-  cache.set(key, map)
+  cache.set(key, share(map))
   return map
 }
 export function rect(c, x, y, w, h, col, r = 0) {

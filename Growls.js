@@ -125,7 +125,7 @@ export class Choir {
       muffle = c.createBiquadFilter()
     src.buffer = this.cache.get(key)
     src.playbackRate.value =
-      [0.9, 1.33, 1.03, 1.17, 0.69, 1.04, 0.81, 0.78][id] * (0.95 + 0.1 * Math.random())
+      [0.9, 1.33, 1.03, 1.17, 0.69, 1.04, 0.81, 0.78, 0.59][id] * (0.95 + 0.1 * Math.random())
     g.gain.value = ((blocked ? 0.36 : 1) * (kind === 'roam' ? 0.29 : 0.53)) / (1 + dist * dist * 0.048)
     stereo.pan.value = Math.max(-1, Math.min(1, pan))
     muffle.frequency.value = blocked ? 570 : Math.max(950, 4900 - dist * 279)

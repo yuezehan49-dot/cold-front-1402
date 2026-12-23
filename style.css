@@ -682,6 +682,56 @@ aside svg {
 #story[data-screen='journal'] {
   --signal: #ffc37e;
 }
+#story[data-screen='callback'] {
+  --signal: #ffce8c;
+}
+.tapDeck {
+  margin-top: 1.35em;
+  background: repeating-linear-gradient(90deg, #86ebdf0d 0 1px, transparent 1px 1.4em), #04141cdb;
+  border-block: 1px solid #91e5d057;
+}
+.tapRow {
+  display: grid;
+  grid-template-columns: 34% repeat(3, 1fr);
+  align-items: center;
+  padding: 1em;
+  gap: 0.55em;
+}
+.tapRow + .tapRow {
+  border-top: 1px dashed #8bc8c64d;
+  color: #ffce8c;
+}
+.tapRow b {
+  font-size: 0.9em;
+}
+.beat {
+  display: grid;
+  gap: 0.35em;
+  font-size: 0.88em;
+  color: var(--signal);
+}
+.beat::before {
+  content: '';
+  height: 0.65em;
+  background: currentColor;
+  width: 78%;
+  box-shadow: 0 0 0.8em #9ae9da24;
+}
+.beat1::before {
+  width: 26%;
+}
+.beat0 {
+  color: #879ca2;
+}
+.beat0::before {
+  background: linear-gradient(transparent 42%, currentColor 42% 58%, transparent 58%);
+}
+#story[data-screen='call'] .quote {
+  margin-bottom: 0.62em;
+}
+#story[data-screen='call'] .route {
+  padding-block: 0.42em;
+}
 .wave {
   display: flex;
   align-items: center;
@@ -1404,5 +1454,144 @@ aside svg {
   #story[data-screen='forge'] #storyKeys {
     margin-top: 0.8em;
     padding-top: 0.75em;
+  }
+}
+
+#peephole:not([hidden]) {
+ position:fixed;inset:0;z-index:8;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;text-align:center;
+ color:#fff8eb;padding:6vh 7vw;
+ background:radial-gradient(circle at center,transparent 16vmin,#0509087a 31vmin,#d4b785 31.3vmin,#493627 31.7vmin,#080a0aff 33vmin);
+}
+#peephole small {font-size:clamp(13px,1.7vw,22px);color:#e7bd80}
+#peephole strong {font-size:clamp(14px,1.75vw,23px)}
+#peephole p {margin:.5em 0 0;color:#9fe6ef}
+#peephole:not([hidden]) ~ #hud {visibility:hidden}
+
+#story[data-screen='splice'] {
+  background: radial-gradient(ellipse at 36% 38%, #182931f7, #050b10fa);
+  cursor: default;
+}
+#story[data-screen='splice'] article {
+  margin: auto;
+  width: min(65em, 91vw);
+  padding: 1.35em 0;
+}
+#story[data-screen='splice'] #storyTitle {
+  font-size: clamp(22px, 4vh, 36px);
+  margin: 0.4em 0;
+}
+#story[data-screen='splice'] #storyKeys {
+  margin-top: 1em;
+  padding-top: 0.9em;
+}
+.cutCaption {
+  color: #ffcca1;
+  margin-bottom: 1.25em;
+}
+.cutCaption span {
+  color: #e4e6de;
+}
+.tapeHead,
+.tapeBar {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+.tapeHead {
+  justify-content: space-between;
+  font-size: 0.9em;
+  color: #b8d3dc;
+}
+#tapeTime {
+  font:
+    1em ui-monospace,
+    monospace;
+}
+#tapeTrack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0.6em 0;
+  touch-action: none;
+}
+#tapeTrack button,
+.tapeBar button {
+  border: 1px solid #67808755;
+  border-radius: 4px;
+  font: inherit;
+  background: #152630;
+  color: #ecf8fb;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+#tapeTrack .tapeCut {
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  gap: 0.6em;
+  touch-action: none;
+  position: relative;
+  cursor: grab;
+  overflow: hidden;
+  padding: 0.7em;
+  text-align: left;
+}
+#tapeTrack .grabbing {
+  cursor: grabbing;
+  box-shadow: 0 7px 15px #0009;
+  z-index: 1;
+}
+#tapeTrack button[aria-pressed='true'],
+.tapeBar button:hover {
+  background: #214039;
+  border-color: var(--signal);
+}
+#tapeTrack button small {
+  font:
+    500 0.87em ui-monospace,
+    monospace;
+  color: #a1d7cc;
+}
+.tapeCut canvas {
+  width: 100%;
+  height: clamp(38px, 9vh, 99px);
+  border-block: 1px solid #9ae9da24;
+  pointer-events: none;
+}
+.tapeCut span {
+  line-height: 1.55;
+}
+.tapeCut.listening i {
+  position: absolute;
+  inset: 0 auto 0 var(--play);
+  width: 2px;
+  background: #ffc770;
+  box-shadow: 0 0 12px #fa5;
+}
+#tapeNote {
+  color: #ffcd8e;
+  margin: 0.3em 0 0.9em;
+  min-height: 1.8em;
+}
+.tapeBar button {
+  padding: 0.5em 1em;
+  font-size: 0.92em;
+}
+.tapeBar #joinTape {
+  margin-left: auto;
+  color: #0a2025;
+  background: var(--signal);
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  #tapeTrack .tapeCut {
+    font-size: 12px;
+    padding: 0.4em;
+  }
+  #tapeTrack button small {
+    font-size: 10px;
+  }
+  .tapeBar button {
+    padding: 0.5em;
   }
 }

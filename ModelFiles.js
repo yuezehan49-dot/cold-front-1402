@@ -2,7 +2,6 @@
 export const depotFiles = {
   pallet: 'broken-pallet.glb',
   wrench: 'pipe_wrench.glb',
-  transceiver: 'vintage_radio_transceiver.glb',
   junction: 'power-box.glb',
   barrel: 'barrel-03.glb',
   generator: 'portable_generator.glb',
@@ -11,11 +10,13 @@ export const depotFiles = {
   stove: 'barrel_stove.glb',
   lampPost: 'street_lamp_01.glb',
   megaphone: 'megaphone_01.glb',
-  ammoBox: 'ammo_box.glb',
 }
 export const modelFiles = {
-  dermis: 'dermis.glb',
+  broadcast: 'cast-broadcast.glb',
   ...depotFiles,
+  // The market and safehouse are built before preloadDepot() runs.
+  ammoBox: 'ammo_box.glb',
+  transceiver: 'vintage_radio_transceiver.glb',
   medkit: 'medical_box.glb',
   rack: 'steel_frame_shelves_01.glb',
   cageLamp: 'industrial_wall_lamp.glb',

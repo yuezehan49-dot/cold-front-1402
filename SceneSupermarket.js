@@ -51,14 +51,34 @@ export class SceneSupermarket {
     this.pallet('rice', -0.3, 4, 5, 4)
     this.pallet('water', -3.9, 4, 4, 3)
     stockroom(this.static, scene, this.blocks)
+    const locker = group(scene, 0.04, 0, -6.91)
+    box(locker, enamel(0x477288), 1.48, 2.06, 0.53, 0, 1.03, 0, 0.05)
+    for (const side of [-1, 1]) {
+      box(locker, 0x19333c, 0.65, 1.37, 0.09, 0.34 * side, 1.02, 0.29)
+      box(locker, steel, 0.047, 0.43, 0.09, 0.12 * side, 1.11, 0.36)
+    }
+    plane(locker, banner('应急冷藏柜', '封锁倒计时  45 秒', '#852b21', '#fff2d7'), 1.27, 0.31, 0, 1.84, 0.29)
+    this.coldLamp = box(locker, glow(0x83eaff, 3), 1.25, 0.04, 0.08, 0, 1.63, 0.39)
+    const hit = box(locker, black, 1.56, 2, 0.72, 0, 1, 0)
+    hit.visible = false
+    this.cold = {
+      hit,
+      kind: 'cold',
+      key: 'F',
+      label: '应急冷藏柜',
+      verb: '取花生油与 3 个零件',
+      group: locker,
+    }
+    this.targets.push(this.cold)
+    obstacle(this.blocks, 0.04, -6.91, 1.46, 0.58)
     // v2.0 PBR props: checkout counter + cash register, hand truck, warehouse cart, security cameras, manager lockbox
     const counter = group(this.static, 2.08, 0, 5.75, -Math.PI / 2)
     box(counter, enamel(0x2d353b, 0.35, 0.8), 1.56, 0.92, 0.64, 0, 0.46, 0, 0.02)
     box(counter, timber(), 1.62, 0.05, 0.7, 0, 0.94, 0, 0.01)
-    prop(counter, 'register', -0.25, 0.965, 0, 0.12, 0.82)
-    const lockbox = group(scene, 2.08, 0.965, 5.32, -Math.PI / 2)
-    prop(lockbox, 'ammoBox', 0, 0, 0, 0.25, 1.85)
-    const lockHit = box(lockbox, black, 0.48, 0.38, 0.42, 0, 0.19, 0)
+    prop(counter, 'register', 0.17, 0.965, 0, 0.12, 0.82)
+    const lockbox = group(scene, 2.04, 0.965, 5.32, -0.22)
+    prop(lockbox, 'ammoBox', 0, 0, 0, 0, 1.85)
+    const lockHit = box(lockbox, black, 0.2, 0.35, 0.51, 0, 0.175, 0)
     lockHit.visible = false
     this.targets.push({
       hit: lockHit,

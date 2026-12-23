@@ -1,5 +1,6 @@
 import { Arsenal } from './Arsenal.js'
 import { FieldOperation } from './FieldOperation.js'
+import { describe, isKnock, replyTo, tapeKnock } from './Knock.js'
 import { Supplies } from './Rescue.js'
 
 // Each stop has physical coordinates, its own interaction and a line retained in the log.
@@ -18,7 +19,7 @@ export const legs = [
     place: '十二楼医务点',
     title: '第十三张床',
     temp: -14,
-    open: '安置点里住了十二个人，点名册上却有十三行。最后一行用我的笔迹写着“林遥，十四日失联”。',
+    open: '小满数了两遍，一共十二个人。第十三张床铺得很平，枕头上压着点名册。最后一行是我的笔迹。“林遥，十四日失联。”今天才八号。',
     note: '小满把餐券折成一只船。“带上它。北岸开船的时候，把我妈妈也接回来。”',
     cache: [8, 10],
     archive: {
@@ -37,7 +38,7 @@ export const legs = [
         '值班台',
         '查点名册',
         '小满',
-        '“最后一行是妈妈写的。她教我写你的名字，说你要是来晚了，也得给你留张床。”',
+        '“妈妈给你留的床。她只画了个小圈，让我等你来了再填。你看，‘失联’两个字，橡皮擦不掉。”',
       ),
       stop(
         -8,
@@ -62,23 +63,23 @@ export const legs = [
         '分区电箱',
         '恢复护理供电',
         '老周',
-        '“灯亮了。岚岚的信你看过了吧？电话里明明是她的声音，我就是不敢信。”',
+        '“灯亮了。岚岚的信你看过了吧？外头又有人敲 1204，怕是贺川留下的清户队，也可能是我徒弟陈砚。你去猫眼核实一下。”',
         { puzzle: true },
       ),
       stop(
         8,
         -8,
-        '药品保温柜',
-        '分配物资',
+        '1204 观察哨',
+        '看猫眼，核实来人',
         '小满',
-        '“能不能给门外的人也留一份？有人每天从缝里给我塞糖，从来不进来。”',
+        '“戴灯帽的叔叔每晚从门缝塞一颗糖。今天他塞进来的是糖纸。咱们分他一点吃的吧？”',
         { decision: 'share' },
       ),
       stop(
         0,
         -14,
         '消防连廊',
-        '打开封条',
+        '守住走廊，撤离',
         '周岚的信',
         '“遥遥，封桥那晚，我去追偷粮的车。记下车号，去南街找那台翻了的电台。别跟着有灯的车走。”',
       ),
@@ -91,12 +92,12 @@ export const legs = [
     temp: -32,
     open: '街上的车齐刷刷亮了一次灯。每隔七秒，车载广播都会让幸存者去同一个路口。积雪上只有去时的脚印。',
     note: '后视镜下吊着第二只纸船。背面是车队的调度口令。“到站以后，请先报孩子的乳名。”',
-    cache: [-8, -11],
+    cache: [-7, -71],
     archive: {
-      pos: [7.8, 10.8],
-      name: '行车记录卡',
+      pos: [6, -16],
+      name: '行车记录卡与撬棍',
       title: '南街残卷 · 救护车行车记录',
-      text: '“21:14，贺川把广播桩调成七秒循环，想把街上的感染者引向北岸封锁线。司机发现后把灭火器卡在油门上撞偏了车头，自己却没能下车。”',
+      text: '“21:14，贺川把广播桩调成七秒循环，想把街上的感染者引向北岸封锁线。司机发现后把灭火器卡在油门上撞偏了车头，自己却没能下车。卡套下压着一根撬棍，能撬开公交侧门。”',
     },
     patrol: [0, 3, 7],
     symbols: ['87.6', '91.4', '103.2'],
@@ -104,49 +105,49 @@ export const legs = [
     steps: [
       stop(
         0,
-        11,
+        7,
         '封路岗亭',
-        '启动声控锁',
+        '侦察封锁线',
         '老周',
-        '“车尾箱是声控的。从岗亭侧面向街心光圈扔个空罐，等锁响就绕过去。”',
+        '“清户队在守车。沿桥墩绕过去，或者让警车响起来。它们会先找离自己最近的人。”',
       ),
       stop(
-        8,
-        -6,
-        '事故车尾箱',
+        5,
+        -39,
+        '17 号救护车',
         '核对车号',
         '林遥',
         '北岸 17 号。车门有一道新划痕。副驾塞满面包，驾驶座上只有一个踩住油门的灭火器。',
         { loot: 'noodles' },
       ),
       stop(
-        -8,
-        6,
+        3,
+        -44,
         '巡逻车电台',
         '抄收频点',
         '司机留言',
         '“依次找 103.2、87.6、91.4。指针和绿线重合，就把频道锁住。”',
       ),
       stop(
-        8,
-        6,
+        -6,
+        -62,
         '中继器',
         '调谐求救频道',
         '周岚',
-        '“爸？别挂！小满小时候叫小船，对不对？我被困在北岸站。快去关广播桩！三十五秒后它又会把人引到街上。”',
+        '“爸？我在北岸站。小船的乳牙还放在你那只茶叶罐里吧？……先别哭！快去关路口的广播桩，剩 35 秒！”',
         { puzzle: true },
       ),
       stop(
-        -8,
-        -4,
+        5,
+        -92,
         '路口广播桩',
         '切断诱导信号',
         '林遥',
-        '喇叭断电后，南边传来一阵急促的敲击。有人在供热站的管道里敲摩斯码。',
+        '喇叭断电后，南边传来一阵急促的敲击。有人在供热站的管道里敲击节奏。',
       ),
       stop(
         0,
-        -14,
+        -102,
         '检修入口',
         '下到供热站',
         '老周',
@@ -160,15 +161,15 @@ export const legs = [
     title: '会敲门的水管',
     temp: 3,
     open: '供热站温度计第一次爬过了零。水珠落到台账上，一行又一行被划掉的地址从墨迹下面浮了出来。',
-    note: '检修员的工作证背面写着“红灯还有电，就把它留在岔路口。后来的人会知道哪条路通着。”',
-    cache: [8, -10],
+    note: '供热站夜班电工陈砚的工作证。塑封里塞了一张糖纸，背面是小满的字。“陈叔叔，明天你从正门进来。我给你开。”',
+    cache: [8, 10],
     archive: {
-      pos: [-7.8, -10.8],
+      pos: [7.7, -14],
       name: '焊工笔记',
       title: '供热站残卷 · 老周的焊工笔记',
       text: '“这条备用暖气管当年是按防空标准焊的，敲三下能传到三公里外的北岸站台。我原以为这辈子用不上，没想到最后是女儿顺着它给我回信。”',
     },
-    patrol: [4, 2, 5],
+    patrol: [4, 2, 3],
     symbols: ['进水', '回流', '泄压'],
     code: '321',
     steps: [
@@ -181,24 +182,24 @@ export const legs = [
         '贺川收走的不只是我家的东西。每搬空一户，他就在台账上划掉一个地址，写上“无人存活”。',
       ),
       stop(
-        -8,
-        -6,
+        -2,
+        5,
         '回流管',
         '敲开红色泄压阀',
         '检修员',
         '“管壁结冰。按红、蓝、白顺序复位。红是泄压，蓝是回流，白是进水。”',
       ),
       stop(
-        8,
-        6,
+        2,
+        -6,
         '回流扳手',
         '敲开蓝色回流阀',
         '林遥',
-        '回流阀一松，扳手掉在脚边。上面也缠着一圈红线。小满说，天天送糖来的人戴着一顶灯帽。',
+        '扳手上缠着一圈红线。灯帽搁在旁边，帽檐下面塞了半把水果糖。每一颗都用铅笔写着日期。',
       ),
       stop(
         8,
-        -4,
+        -7,
         '总阀',
         '稳压并锁阀',
         '管道里的声音',
@@ -207,11 +208,11 @@ export const legs = [
       ),
       stop(
         -8,
-        5,
+        -13.6,
         '备用机组',
         '切换供电方向',
         '老周',
-        '“热水只够留一路。给列车解冻，或者给房顶上的发射器。你拿主意。”',
+        '“机组只能带一路。给列车解冻，能多接几个人。给发射器供电，咱就能往回打电话。奇怪，来电日期怎么是七号？”',
         { decision: 'power' },
       ),
       stop(
@@ -229,21 +230,21 @@ export const legs = [
     place: '北岸广播塔',
     title: '明天的合影',
     temp: -39,
-    open: '照片背后写着十四日。还有两天。电台里，另一个我正在一遍遍地喊话。她知道我手上戴的是哪枚戒指。',
+    open: '合影背后写着十四日。还有两天。电台里的女人吸了两口气，开始点名。从第一床数到第十二床，她停了很久。“林遥，你到了没有？”',
     note: '塔顶的信封里还有一张底片。同一个月台，空空荡荡。原来未来也会有两种洗法。',
-    cache: [-8, 9],
+    cache: [-2.5, 2],
     archive: {
-      pos: [7.8, -10.6],
+      pos: [7.5, 4],
       name: '备用磁带',
       title: '广播塔残卷 · 另一卷磁带',
-      text: '“林遥，如果你听到这盘带子，说明你已经比我走得更远了。上一次我们没查清东侧支腿的冻胀，桥面在六点十二分断成两截。别回头，先锁支腿。”',
+      text: '是我在试话筒。“我敲短的，你回长的。长的，回短的。”背面又添了四个字。等她回家。',
     },
     patrol: [6, 5, 3, 0],
     symbols: ['低', '中', '高'],
     code: '132',
     steps: [
       stop(
-        0,
+        -7.5,
         10,
         '防冰工具箱',
         '取备用天线',
@@ -252,41 +253,41 @@ export const legs = [
         { loot: 'water' },
       ),
       stop(
-        8,
-        -7,
+        -7.5,
+        -14,
         '东侧天线',
-        '远距锁定东向信标',
+        '上坡转动东天线',
         '未来的林遥',
-        '“等一下，别照我说的做。先问我一个只有活人能回答的问题。”',
+        '“你到塔上了？试试西边那根天线。你会听见七号晚上，门把转动之前的七秒钟。”',
       ),
       stop(
-        -8,
-        5,
+        -2.5,
+        14,
         '西侧天线',
-        '远距锁定西向信标',
+        '过弯转动西天线',
         '林遥',
-        '“我敲了几下？”我用指甲在话筒上轻轻敲了三下。她笑了。“前两下短，第三下长。再来一遍，我就知道是你。”',
+        '门上的铰链吱了一声。贺川在催我开门。我听见自己说，等一下。旁边的备用磁带还在转。',
       ),
       stop(
-        8,
-        4,
+        2.5,
+        -8,
         '频谱仪',
         '读取回波曲线',
         '周岚',
         '“我在车里看见了，第一段低，第二段高，第三段居中。把波形对上，我们就能一起听。”',
       ),
       stop(
-        -8,
-        -7,
+        2.5,
+        -14,
         '塔顶发射机',
         '回应管道敲击',
         '未来的林遥',
-        '“你们上车那次，车开了，桥却塌了。再来一次，先放下旧桥的支腿。别让小满看见水。”',
+        '“我上次没撑住桥。六点十二分，东边先断了。点名册上那两个字是我填的。你到了，替我擦了吧。”',
         { puzzle: true },
       ),
       stop(
-        0,
-        -14,
+        7.5,
+        14,
         '下行升降台',
         '标记旧桥',
         '林遥',
@@ -309,6 +310,7 @@ export const legs = [
       text: '“硬纸板上用红铅笔写着：起点 1402，终点有太阳的地方，乘车人：小满、爷爷、妈妈、遥遥姐，还有把糖塞进门缝的叔叔。检票章是可乐拉环压出来的。”',
     },
     patrol: [4, 6, 7, 5, 3],
+    boss: 8,
     symbols: ['东', '中', '西'],
     code: '213',
     steps: [
@@ -343,7 +345,7 @@ export const legs = [
         '道岔控制台',
         '同步升起桥面',
         '小满',
-        '“遥遥姐，得守住车门让大家上车！还有一群人在跑，行李车里能不能也坐人？”',
+        '“遥遥姐，车门后面那个大家伙背着喇叭！把它引到橙色火桶边，冰化了再砸红灯！”',
         { puzzle: true },
       ),
       stop(
@@ -352,7 +354,7 @@ export const legs = [
         '北岸列车',
         '决定发车方案',
         '周岚',
-        '“支腿撑住了。车头的灯照到人了。一节空车厢，开还是不开？”',
+        '“桥撑住了！还有人追着车跑，行李车还能挂上。林遥，你跟我们上车吗？”',
         { decision: 'final' },
       ),
     ],
@@ -361,7 +363,7 @@ export const legs = [
 export const openings = {
   独守: '老周隔着两道门回话。“那晚我们熬过来了。这回你凭什么让我信你？”',
   接力: '“你的十二份救了整层楼。”老周把备用闪光器交给了我。',
-  回声: '贺川被看住了。住户把查获的调度单交给我，纸上列着十二个被清空的家。',
+  回声: '贺川虽被住户看住了，可暴雪停电夜他外头的清户队同伙仍在南街盘踞。大家把查获的调度单交给我，纸上列着十二个被清空的家。',
 }
 export const results = [
   {
@@ -376,16 +378,25 @@ export const results = [
     title: '灯塔仍在',
     line: '我把五封信一封一封念完。河对岸亮起第一盏灯，然后是第二盏。列车载着孩子们驶离，我和老周留下，给下一批人报路。',
   },
+  {
+    title: '第十三行',
+    line: '我让老周先带孩子们上车，自己守着话筒。“把手从门把上拿开。去北岸，替我把第十三行擦掉。”说到这里，我终于认出了那晚的声音。',
+  },
 ]
 export class NorthLine {
-  constructor(stock, opening = '接力') {
+  constructor(stock, opening = '接力', knock = '') {
     this.stock = stock
     this.kit = new Arsenal()
     this.opening = opening
+    this.knock = knock
     this.leg = 0
     this.step = 0
     this.letters = []
     this.archives = []
+    this.checks = 0
+    this.ride = false
+    this.crossing = ''
+    this.claimed = 0
     this.gave = false
     this.heat = false
     this.final = -1
@@ -393,6 +404,67 @@ export class NorthLine {
   }
   get alarm() {
     return this.leg === 1 && this.step === 4
+  }
+  get alarmSeconds() {
+    return this.gave ? 42 : 35
+  }
+  get callbackPattern() {
+    return this.knock || (this.archives.includes(3) ? tapeKnock : '')
+  }
+  get canCall() {
+    return !this.heat && !!this.callbackPattern
+  }
+  archiveAt(index) {
+    const { archive } = legs[index]
+    if (index !== 3) return archive
+    const label = '带头贴着“1402，七号晚，' + describe(this.knock || tapeKnock) + '”。'
+    return { ...archive, text: label + archive.text }
+  }
+  // The HUD and the field log retell the same choices, even after a reload.
+  report(step) {
+    if (step.decision === 'share')
+      return this.gave
+        ? '四份吃的刚放下，门外便递进一块护板。背面写着“南街我值班。听到广播，我替你拖七秒。陈砚”。'
+        : '我把吃的装回包里。小满抹平那张糖纸，仔细夹进了点名册。'
+    if (step.decision === 'power')
+      return this.heat
+        ? '热水流向列车。行李车门开始解冻。对讲机上，“七号”的那盏灯灭了。'
+        : '发射器接通了。闪光器接进中继网，充电更快了。屏幕上跳出一个熟悉的门牌号。1402。'
+    if (step === legs[1].steps[3] && this.gave)
+      return (
+        '“爸，我在北岸站！戴灯帽的陈师傅把广播拖住了一轮，多了七秒。快去关路口的广播桩，还剩 ' +
+        this.alarmSeconds +
+        ' 秒！”'
+      )
+    if (step === legs[3].steps[2] && this.knock)
+      return (
+        '贺川在催我开门。“' +
+        describe(this.knock) +
+        '。”我听见自己在第七夜敲的那三下。对讲机上，接收和发射的灯换了个位置。'
+      )
+    if (step.decision === 'final' && this.ride)
+      return (
+        '“引导车过了第一跨，后面的客车还在等调度。' +
+        (this.canCall
+          ? '林遥，1402 的回拨灯亮了。你听，是七号那晚！”'
+          : '行李车还能挂上。站台上还有人在跑，林遥，你来决定。”')
+      )
+    if (step.decision === 'final' && this.canCall)
+      return '“桥撑住了。有人追着车跑，行李车还能挂上。林遥，你的对讲机怎么响了？屏幕上写着……七号？”'
+    return step.message
+  }
+  // Older checkpoints only know 'ride'. Keep it as the train-interior flag
+  // and store an extra location only for the new bridge checkpoints.
+  get segment() {
+    return this.crossing || (this.ride ? 'cars' : 'station')
+  }
+  nextSegment() {
+    if (!this.platform || this.final !== -1) return false
+    const next = { station: 'plow', plow: 'cars', cars: 'roof', roof: 'cab' }[this.segment]
+    if (!next) return false
+    this.ride = next !== 'plow'
+    this.crossing = next === 'cars' ? '' : next
+    return true
   }
   get platform() {
     return this.leg === 4 && this.step === 5
@@ -422,19 +494,28 @@ export class NorthLine {
     switch (this.current.decision) {
       case 'share':
         return [
-          ['给门外留下 4 件物资', '体力上限 +1，开启守塔路线', this.stock.total >= 4],
+          ['给门外留下 4 件物资', '体力上限 +1，南街多 7 秒，开启守塔路线', this.stock.total >= 4],
           ['保留物资', '留作路上补给', true],
         ]
       case 'power':
         return [
           ['为列车解冻', '末班车额外车厢只需 4 件物资', true],
-          ['给发射器供电', '后两站闪光冷却缩短至 7 秒', true],
+          ['给发射器供电', '闪光冷却 7 秒，保留回拨第七夜的机会', true],
         ]
       case 'final':
         return [
           ['按时发车', '带十二楼的住户过桥', true],
           ['加挂行李车', '交付 ' + this.fare + ' 件物资，载上追车的人', this.stock.total >= this.fare],
           ['留守灯塔', '需在医务点分享物资，并收齐 5 封信', this.canStay],
+          [
+            '回拨 1402',
+            this.heat
+              ? '供热站已选择列车解冻'
+              : this.callbackPattern
+                ? '让列车先走，给七天前的自己回话'
+                : '需第七夜核实敲击，或在广播塔收集备用磁带',
+            this.canCall,
+          ],
         ]
       default:
         return []
@@ -450,9 +531,9 @@ export class NorthLine {
     if (this.archives.includes(this.leg) || this.final !== -1) return false
     this.archives.push(this.leg)
     this.stock.store('water', 3)
-    return this.map.archive
+    return this.archiveAt(this.leg)
   }
-  advance(n = 0) {
+  advance(n = 0, reply = '') {
     if (this.final !== -1) return 'locked'
     const step = this.current
     if (step.puzzle && this.leg > 0) {
@@ -471,6 +552,8 @@ export class NorthLine {
       if (step.decision === 'share' && n === 1) this.gave = this.stock.spend(4)
       if (step.decision === 'power') this.heat = n === 1
       if (step.decision === 'final') {
+        if ((this.ride || this.crossing) && this.segment !== 'cab') return 'locked'
+        if (n === 4 && reply !== replyTo(this.callbackPattern)) return 'locked'
         if (n === 2) this.stock.spend(this.fare)
         this.final = n - 1
         return 'end'
@@ -484,7 +567,7 @@ export class NorthLine {
     }
     return 'ok'
   }
-  save() {
+  save(rev = Date.now()) {
     const { leg, step, letters, archives, opening, heat, gave, stock } = this
     return JSON.stringify({
       leg,
@@ -492,20 +575,53 @@ export class NorthLine {
       letters,
       archives,
       opening,
+      knock: this.knock,
+      checks: this.checks,
+      ride: this.ride,
+      crossing: this.crossing || undefined,
+      claimed: this.claimed,
       heat,
       gave,
       kit: this.kit,
       lots: stock.lots,
+      // Monotonic stamp used by NorthSlot to refuse an older tab overwriting
+      // a newer checkpoint. restore() ignores it so the live run stays clean.
+      rev,
     })
   }
   static restore(raw) {
     try {
-      const { leg, step, letters, archives = [], opening, heat, gave, kit, lots } = JSON.parse(raw)
+      const {
+        leg,
+        step,
+        letters,
+        archives = [],
+        opening,
+        knock = '',
+        ride = false,
+        crossing = '',
+        checks = 0,
+        claimed = 0,
+        heat,
+        gave,
+        kit,
+        lots,
+      } = JSON.parse(raw)
       if (
+        !Number.isInteger(checks) ||
+        checks < 0 ||
+        checks > 3 ||
+        typeof ride !== 'boolean' ||
+        ((ride || crossing) && (leg !== 4 || step !== 5)) ||
+        !(ride ? ['', 'roof', 'cab'] : ['', 'plow']).includes(crossing) ||
+        !Number.isInteger(claimed) ||
+        claimed < 0 ||
+        claimed >= 1024 ||
         !Number.isInteger(leg) ||
         !Number.isInteger(step) ||
         !legs[leg]?.steps[step] ||
         !Object.hasOwn(openings, opening) ||
+        (knock !== '' && !isKnock(knock)) ||
         ![heat, gave].every((x) => typeof x === 'boolean') ||
         !Array.isArray(letters) ||
         new Set(letters).size !== letters.length ||
@@ -533,13 +649,17 @@ export class NorthLine {
         stock.value += amount * cents
       }
       stock.value /= 100
-      return Object.assign(new NorthLine(stock, opening), {
+      return Object.assign(new NorthLine(stock, opening, knock), {
         leg,
         step,
         letters,
         archives,
         heat,
         gave,
+        ride,
+        crossing,
+        checks,
+        claimed,
         kit: Arsenal.restore(kit),
       })
     } catch {

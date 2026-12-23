@@ -39,6 +39,7 @@ export default defineConfig({
         )
         for (const [key, file] of [
           ['sound-foley', 'public/audio/foley.wav'],
+          ['sound-archive', 'public/audio/archive.wav'],
           ...particleFiles.map((name) => ['fx-' + name, 'public/particles/' + name + '.png']),
         ]) {
           const bytes = await readFile(file)

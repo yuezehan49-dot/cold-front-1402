@@ -14,23 +14,22 @@ https://vinish.dev/free-3d-models/abandoned-buildings
 本版压缩了网格，调整场景比例、表面色调、冰雪和夜间光照。
 Compressed the meshes and adjusted scale, surface grading, snow and night lighting.
 
-2.0 北岸感染者  /  Rigs and animations © vinish.dev  ·  CC BY 4.0
+北岸感染者 · 冬装版  /  Rigs and animations © vinish.dev  ·  CC BY 4.0
 https://vinish.dev/free-3d-models/zombies
 https://creativecommons.org/licenses/by/4.0/
 巡线员 cast-line     Zombie Walker        (rig and motion)
 寻声者 cast-voice    Zombie Woman         (rig and motion)
 调度员 cast-office   Zombie Office Worker (rig and motion)
-霜裂者 cast-frost    Zombie Runner        (mesh, rig and motion)
-破门工 cast-heavy    Zombie Brute         (mesh, rig and motion)
-鸣哨人 cast-signal   Zombie Worker        (mesh, rig and motion)
-追迹者 cast-hunter   Zombie Soldier       (mesh, rig and motion)
-伏地者 cast-low      Zombie Crawler       (mesh, rig and motion)
-移除未使用的动画，调整动作混合、速度和攻击时序。后五套角色调整面部，简化网格。
-运行时加入皮肤细节、霜痕、污渍和部分角色的骨骼挂件。模型与动画经 Meshopt 压缩。
-Selected, resampled and blended motion. Facial reshaping and mesh simplification for the last five.
-Custom surface shading, weathering, accessories and Meshopt compression.
+霜裂者 cast-frost    Zombie Runner        (rig and motion)
+破门工 cast-heavy    Zombie Brute         (rig and motion)
+鸣哨人 cast-signal   Zombie Worker        (rig and motion)
+追迹者 cast-hunter   Zombie Soldier       (rig and motion)
+伏地者 cast-low      Zombie Crawler       (rig and motion)
+冻核清道夫 cast-broadcast  Zombie Brute    (rig and motion)
+九套防寒服、鞋靴、手套、装备、细节纹理和分段蒙皮按原骨架重新制作，保留原有动作片段。
+New winter outfits, equipment, vertex occlusion and skinning on the credited rigs. Meshopt and WebP compression.
 
-前三套角色的网格与贴图  /  Replacement meshes and textures  ·  Mint  ·  CC0 1.0
+原版角色素材存档（art/cast-source） · Mint · CC0 1.0
 https://creativecommons.org/publicdomain/zero/1.0/
 巡线员 Realistic Zombie Man     https://mint.gg/free-3d-models/realistic-zombie-man
 寻声者 Zombie Woman Character   https://mint.gg/free-3d-models/zombie-woman-character
@@ -39,7 +38,7 @@ https://creativecommons.org/publicdomain/zero/1.0/
 Reposed, removed plinth, authored skin weights and transferred to the credited vinish.dev rigs and motion.
 CC0 applies to the original Mint assets only. The combined files include CC BY 4.0 material.
 
-2.0   /   面部网格及贴图 · Additional face geometry and textures
+冬装版   /   面部网格及贴图 · Additional face geometry and textures
 Infinite, 3D Head Scan by Lee Perry-Smith / Infinite Realities
 https://github.com/mrdoob/three.js/tree/r171/examples/models/gltf/LeePerrySmith
 https://github.com/mrdoob/three.js/blob/r171/examples/models/gltf/LeePerrySmith/LeePerrySmith_License.txt
@@ -47,9 +46,8 @@ Creative Commons Attribution 3.0 Unported (CC BY 3.0)
 https://creativecommons.org/licenses/by/3.0/
 Based on a work at www.triplegangers.com. Permissions beyond this license may be available at http://www.ir-ltd.net/
 Source files: LeePerrySmith.glb, Map-COL.jpg and Infinite-Level_02_Tangent_SmoothUV.jpg.
-Packed into dermis.glb with UV adjustment. In-game adaptation includes cropping, face sculpting,
-eye and tooth geometry, jaw morph targets, skin grading, hair, collars and rig attachment.
-以上扫描素材用于巡线员、调度员、霜裂者、破门工、鸣哨人、追迹者及伏地者。七种头型共用扫描底网和两张 1K 贴图。
+Scan cropped, resculpted, individually decimated, retinted and bound to each head and jaw.
+九人面部以 Lee Perry-Smith 扫描为基础离线塑形，压面并将色彩与法线合入各自的图集。
 全员重新调整表面着色、动作混合、步态和击打时序。vinish.dev 原动作有镜像及程序化关节修正。
 Motion adaptation of the vinish.dev clips includes reflection, dynamic blending, foot placement and strike correction.
 Version 2.0 adds two scan variants (seven total), joint-mounted clothing and equipment, and knockdown motion.
@@ -150,3 +148,6 @@ Cash Register 01 (cash_register_01.glb), Ammo Box (ammo_box.glb).
 Textures resized to 512px and packed into self-contained binary GLBs.
 
 Street Lamp 01, Hand Truck, Industrial Storage Cart and Security Camera 01 have also been simplified with meshoptimizer.
+
+B1 广播录音柜 · 贺川的中文对白（public/audio/archive.wav）
+虚构角色语音由 OpenAI Sound 生成，经剪辑后用于磁带拼接。

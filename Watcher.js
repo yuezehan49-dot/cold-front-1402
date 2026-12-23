@@ -1,51 +1,20 @@
+import { harm, rival, guardTick } from './People.js'
 import { resetBody, collapse } from './Melee.js'
 import * as T from 'three'
-import { group, move } from './World.js'
+import { group, move, sameFloor } from './World.js'
 import { infectedRig } from './HallActors.js'
 import { articulated } from './Infected.js'
 import { stepIn } from './InfectedMotion.js'
 import { roles } from './InfectedRoles.js'
 import { detect, range, clear } from './Pursuit.js'
 
-// Patrol loops are in the centre and flanking lanes of all five districts.
-const loops = [
-  [
-    [-1.18, -4.7],
-    [-1.18, 6.2],
-    [1.44, 6.2],
-    [1.44, -4.7],
-  ],
-  [
-    [6.64, -8.4],
-    [6.64, 4.4],
-    [1.55, 4.4],
-    [1.55, -4.4],
-  ],
-  [
-    [-6.64, 4.6],
-    [-6.64, -9.6],
-    [-1.61, -4.6],
-    [-1.61, 4.6],
-  ],
-  [
-    [1.45, -11.6],
-    [-1.3, -11.6],
-    [-6.63, -4.2],
-    [1.45, -4.2],
-  ],
-  [
-    [6.6, 5.9],
-    [6.6, -3.9],
-    [-1.6, -3.9],
-    [-1.6, 3.9],
-  ],
-]
 export class Watcher {
-  constructor(scene, index, slot) {
+  constructor(scene, index, slot, path) {
+    this.faction = 'infected'
     this.index = index
     this.role = roles[index]
     this.slot = slot
-    this.path = loops[slot].map(([x, z]) => new T.Vector3(x, 0, z))
+    this.path = path.map(([x, z]) => new T.Vector3(x, 0, z))
     this.rig = infectedRig(scene, index)
     this.actor = this.rig?.actor || group(scene)
     if (!this.rig) articulated(this.actor, index % 3, [], [])
@@ -57,6 +26,12 @@ export class Watcher {
   }
   reset() {
     this.waiting = false
+    this.aimTime = 0
+    this.hidden = false
+    if (this.laser) {
+      this.laser.visible = false
+      this.light.visible = true
+    }
     resetBody(this)
     this.rig?.motion.reset()
     this.alternate = this.index % 2 === 0
@@ -104,6 +79,21 @@ export class Watcher {
   }
   tick(area, t, dt, p, pace) {
     if (collapse(this, dt)) return
+    if (this.hidden) {
+      this.animate(t, dt)
+      if (range(this.actor.position, p) > 2.9 && !this.bait) return
+      this.hidden = false
+      this.actor.rotation.y = Math.atan2(p.x - this.actor.position.x, p.z - this.actor.position.z)
+      area.sound.warning()
+    }
+    if (this.faction === 'raider') return guardTick(this, area, t, dt, p, pace)
+    const foe = area.raiders ? rival(area, this, p) : null
+    if (foe) {
+      p = foe.actor.position
+      pace = 'run'
+      this.bait = 0
+    }
+    const hitTarget = () => (foe ? harm(area, foe, 38, 0.36) : this.damage(area))
     const pos = this.actor.position,
       role = this.role,
       d = range(pos, p)
@@ -112,7 +102,7 @@ export class Watcher {
       dz = p.z - pos.z
     const yaw = this.actor.rotation.y
     const dot = (Math.sin(yaw) * dx + Math.cos(yaw) * dz) / Math.max(0.001, d)
-    const sightline = clear(area.blocks, pos, p)
+    const sightline = sameFloor(area, pos, p, 2.5) && clear(area.blocks, pos, p)
     if (!this.stun && t > this.nextGroan && d < 14) {
       area.sound.voice('roam', this.index, d, area.pan(pos), !sightline)
       this.nextGroan = t + 5 + Math.random() * 6
@@ -121,8 +111,8 @@ export class Watcher {
     for (const key of ['stun', 'cool', 'memory', 'bait', 'wait']) this[key] = Math.max(0, this[key] - dt)
     if (this.stun) return this.animate(t, dt)
     const draws = this.bait > 0 && d > 1.95
-    this.sees = seen && !draws
-    const siren = area.boarding > 0 || area.run.alarm
+    this.sees = (seen || !!foe) && !draws
+    const siren = area.boarding > 0 || area.run.alarm || area.ward?.fight || area.ride
     if (!draws && (this.sees || heard || siren)) {
       if (this.sees && !this.alert && d < 7) area.sound.voice('hunt', this.index, d, area.pan(pos))
       this.bait = 0
@@ -147,7 +137,8 @@ export class Watcher {
       // Dodge behind the shoulder and the strike will miss.
       if (age < role.windup * 0.56) this.actor.rotation.y += this.aim * Math.min(1, dt * 5.4)
       const lunge =
-        (this.index === 4 ? 0.31 : 0.24) * (stepIn(age, role.windup) - stepIn(age - dt, role.windup))
+        ([4, 8].includes(this.index) ? 0.31 : 0.24) *
+        (stepIn(age, role.windup) - stepIn(age - dt, role.windup))
       if (lunge > 0 && d > 0.88 && sightline) {
         const angle = this.actor.rotation.y
         move(
@@ -159,11 +150,15 @@ export class Watcher {
     }
     if (!this.hit && age >= role.windup) {
       this.hit = true
-      if (clear(area.blocks, pos, p) && dot > 0.42 && range(pos, p) < (this.index === 4 ? 1.64 : 1.21))
-        this.damage(area)
+      if (
+        clear(area.blocks, pos, p) &&
+        dot > 0.42 &&
+        range(pos, p) < ([4, 8].includes(this.index) ? 1.64 : 1.21)
+      )
+        hitTarget()
     }
     if (this.sees && age > 1.48 && !this.rush && !this.call) {
-      if (d < (this.index === 4 ? 1.74 : 1.33) && age > 2.1) {
+      if (d < ([4, 8].includes(this.index) ? 1.74 : 1.33) && age > 2.1) {
         this.alternate = !this.alternate
         this.strike = t
         this.hit = false
@@ -188,7 +183,8 @@ export class Watcher {
       if (!this.call) {
         area.sound.voice('call', this.index, d, area.pan(pos))
         for (const other of area.enemies)
-          if (other !== this && range(pos, other.actor.position) < 15) other.listen(this.lastSeen, 5.5)
+          if (other !== this && other.faction === this.faction && range(pos, other.actor.position) < 15)
+            other.listen(this.lastSeen, 5.5)
       }
       return this.animate(t, dt)
     }
@@ -203,7 +199,7 @@ export class Watcher {
           z = pos.z
         move(area, pos, this.delta.copy(this.lock).multiplyScalar(6.15 * dt))
         if (range(pos, p) < 1.12 && clear(area.blocks, pos, p)) {
-          this.damage(area)
+          hitTarget()
           this.stop(1.09)
         } else if (!this.rush || Math.hypot(pos.x - x, pos.z - z) < 6 * dt) {
           this.stop(1.92)
@@ -228,7 +224,7 @@ export class Watcher {
     const turn = Math.atan2(steer.x, steer.z) - yaw
     this.actor.rotation.y += search
       ? dt * 1.8
-      : Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * (this.index === 4 ? 3.2 : 6))
+      : Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * ([4, 8].includes(this.index) ? 3.2 : 6))
     const speed = search || (this.sees && d < 0.84) ? 0 : this.alert ? role.speed : 0.68 + this.index * 0.029
     for (const other of area.enemies)
       if (other !== this && other.hp) {
@@ -236,7 +232,11 @@ export class Watcher {
           dist = range(pos, at)
         // Allow room for broad shoulders and for the crawler's outstretched arms.
         const spacing =
-          this.index === 4 || other.index === 4 ? 1.24 : this.index === 7 || other.index === 7 ? 1.1 : 1
+          [4, 8].includes(this.index) || [4, 8].includes(other.index)
+            ? 1.24
+            : this.index === 7 || other.index === 7
+              ? 1.1
+              : 1
         if (dist < spacing && dist > 0.001) {
           const f = ((spacing - dist) * 2.35) / dist
           steer.x += (pos.x - at.x) * f

@@ -35,6 +35,11 @@ export class AudioManager {
     src.connect(gain).connect(stereo).connect(this.master)
     src.start(this.ctx.currentTime + delay, offset / 24000, length / 24000)
   }
+  knock(n) {
+    if (this.muted || !this.ctx) return
+    this.play('woodhit', 0.32, n === 1 ? 1.12 : 0.58)
+    if (n === 2) this.hiss(224, 102, 0.57, 0.23, 0, true, 0.8)
+  }
   walk(distance, floor, pace) {
     if (!this.stride.advance(distance, pace)) return
     const level = pace === 'quiet' ? 0.048 : pace === 'run' ? 0.23 : 0.137

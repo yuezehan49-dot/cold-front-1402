@@ -18,7 +18,7 @@ export function infectedRig(parent, index) {
   const s = roles[index].height / (bounds.max.y - bounds.min.y)
   body.scale.multiplyScalar(s)
   body.position.y = -bounds.min.y * s
-  dressInfected(body, index, roles[index].height)
+  const fx = dressInfected(body, index, roles[index].height)
   actor.add(body)
   contact(actor, 1.12, 0.75, 0, 0.006, 0, 0.95)
   const mixer = new T.AnimationMixer(body)
@@ -38,7 +38,7 @@ export function infectedRig(parent, index) {
   }
   const idle = actions.Idle || Object.values(actions)[0]
   const walk = actions.Walk || actions.Crawl || idle
-  const rig = { actor, sample, idle, walk, actions, mixer }
+  const rig = { actor, fx, sample, idle, walk, actions, mixer }
   rig.motion = new InfectedMotion(rig, index)
   for (const side of ['Left', 'Right']) {
     const bone = actor.getObjectByName('mixamorig' + side + (index === 7 ? 'Hand' : 'Foot'))

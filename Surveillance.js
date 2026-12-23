@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { group, box, plane, rod, light, pbr, glow, batch, contact } from './World.js'
-import { notice, texture, text, rect } from './DecalTextureFactory.js'
+import { prop } from './SetDressing.js'
+import { banner, notice, texture, text, rect } from './DecalTextureFactory.js'
 import { tenement, dampWall } from './Tenement.js'
 import { enamel } from './Fabrication.js'
 import { articulated } from './Infected.js'
@@ -77,7 +78,77 @@ function monitorMaterial(feed) {
   })
   return mat
 }
+export const cameras = ['楼道口', '十二楼留观室', 'B1 录音柜', '北门岗亭']
+const recordings = [
+  null,
+  ['第3日 02:14', '十二楼留观室', '老周守着高烧的小满，戴灯帽的陈师傅从门缝塞进糖和退烧贴。'],
+  ['第1日 21:08', 'B1 · 录音柜', '有人趁断电换下演习原带，接上了七秒循环带。'],
+  ['第0日 19:40', '北门 · 017', '贺川开着北岸 017 厢货进北门，搬下十二台播音器。'],
+]
+// The recorder has three short archived feeds in addition to the live hall.
+function recordedFeed(index) {
+  const scene = new T.Scene(),
+    g = group(scene)
+  scene.background = new T.Color(0x121617)
+  box(g, dampWall(), 8, 3, 0.13, 0, 1.5, -1.5)
+  box(g, 0x545c5c, 8, 0.14, 7, 0, -0.08, 0)
+  plane(
+    g,
+    banner(recordings[index][1], '滨 江 雅 苑   /   夜 间 值 班', '#293d41', '#fff'),
+    2.65,
+    0.66,
+    -0.42,
+    2,
+    -1.39,
+  )
+  const bench = enamel(0x497478)
+  if (index === 1) {
+    for (const x of [-1.49, 1.24]) {
+      box(g, bench, 2.19, 0.14, 1.27, x, 0.54, 0)
+      box(g, 0xc3c9b8, 2.18, 0.24, 1.25, x, 0.71, 0, 0.09)
+      box(g, 0x607f83, 1.5, 0.27, 1.26, x + 0.34, 0.91, 0, 0.1)
+      box(g, 0xd0d4cd, 0.44, 0.19, 0.88, x - 0.8, 0.91, 0, 0.092)
+      rod(g, steel, 0.022, [x - 0.95, 0, -0.74], [x - 0.95, 2.24, -0.74])
+      box(g, 0x9bbdbc, 0.16, 0.32, 0.13, x - 0.85, 2, -0.74)
+      for (const k of [-1, 1]) box(g, steel, 0.09, 0.64, 1.14, x + k, 0.32, 0)
+    }
+    prop(g, 'medkit', -0.03, 0.02, 0.84, 0, 1.3)
+  } else if (index === 2) {
+    box(g, bench, 2.69, 0.84, 1.08, 0, 0.42, 0)
+    prop(g, 'transceiver', -0.57, 0.84, 0, 0, 1.7)
+    for (let i = 0; i < 4; i++) prop(g, 'tins', 0.42 + i * 0.16, 0.85, 0.31, 0.15 * i, 1.12)
+    for (let i = 0; i < 3; i++) rod(g, steel, 0.096, [1.58 + i * 0.26, 0, -0.7], [1.58 + i * 0.26, 3, -0.7])
+    for (let i = -1; i < 2; i++) prop(g, 'crate', -2.21, 0.29 * (i + 1), 0, 0.2, 0.98)
+  } else {
+    for (let i = 0; i < 16; i++)
+      box(g, i % 2 ? ironPaint : 0xd3ca97, 0.32, 0.17, 0.13, i * 0.32 - 2.4, 1.1, 0.74)
+    box(g, bench, 0.75, 1.25, 0.48, 1.9, 0.625, 1.1)
+    prop(g, 'register', 1.84, 1.26, 1.18, 0, 0.87)
+    for (let i = 0; i < 6; i++) box(g, steel, 0.054, 2.9, 0.06, -2.7 + i * 0.24, 1.46, 0.31)
+  }
+  const led = box(scene, glow(0xff5131, 3), 0.07, 0.047, 0.04, 0.74, 1.68, -1.34)
+  batch(g)
+  scene.add(new T.HemisphereLight(0xc3d7eb, 0xa49782, 1.05))
+  light(scene, 0xd4edff, 10, 7, 0.3, 2.46, 1.25)
+  return { scene, led }
+}
+const ironPaint = 0x472425
 export class Surveillance {
+  channel = 0
+  feeds = []
+  marked = ''
+  select(n) {
+    this.channel = n
+    if (n) this.feeds[n] ??= recordedFeed(n)
+    this.lastSecond = -1
+    return n ? recordings[n][2] : '楼道直播 · 空格放大调拨单'
+  }
+  mark() {
+    if (!this.channel || this.marked === '432') return false
+    const code = this.marked + (this.channel + 1)
+    this.marked = '432'.startsWith(code) ? code : this.channel === 3 ? '4' : ''
+    return this.marked === '432'
+  }
   constructor() {
     this.target = new T.WebGLRenderTarget(1280, 720)
     this.deskTarget = new T.WebGLRenderTarget(640, 360)
@@ -164,9 +235,22 @@ export class Surveillance {
     c.shadowColor = '#08090d'
     text(c, 'REC', 53, 72, 44, '#e3ebe1', 700, 'left')
     text(c, '●', 180, 72, 49, '#ff150c')
-    text(c, 'CAM-01  楼道口', 228, 72, 44, '#e3ebe1', 700, 'left')
-    text(c, time, 1484, 72, 46, '#e3ebe1', 700, 'right', 450, 'monospace')
-    if (this.quiet) text(c, '全楼联防　/　循环播报已关闭', 53, 804, 37, '#adffda', 700, 'left')
+    text(c, 'CAM-0' + (this.channel + 1) + '  ' + cameras[this.channel], 228, 72, 44, '#e3ebe1', 700, 'left')
+    text(
+      c,
+      this.channel ? recordings[this.channel][0] : time,
+      1484,
+      72,
+      46,
+      '#e3ebe1',
+      700,
+      'right',
+      450,
+      'monospace',
+    )
+    if (this.channel)
+      text(c, '回放   /   ' + recordings[this.channel][2], 53, 804, 36, '#d2edf2', 700, 'left')
+    else if (this.quiet) text(c, '全楼联防　/　循环播报已关闭', 53, 804, 37, '#adffda', 700, 'left')
     map.needsUpdate = true
   }
   update(dt, gl, onImpact, inspect, watching) {
@@ -189,7 +273,19 @@ export class Surveillance {
     const impactTime = this.quiet ? -10 : t - this.last < 0.75 ? t - this.last : t - this.next
     this.people.forEach((fn, i) => fn(t, dt, i === 0 ? strike : 0, impactTime, inspect))
     const cam = this.camera
-    if (inspect) {
+    if (this.channel) {
+      cam.position.set(
+        ...[
+          [0, 0, 0],
+          [1.81, 2.52, 3.74],
+          [-1.64, 2.52, 3.22],
+          [2.6, 2.59, 4.1],
+        ][this.channel],
+      )
+      cam.lookAt(0, 1.08, -0.17)
+      cam.fov = 49
+      this.feeds[this.channel].led.visible = t % 1 < 0.56
+    } else if (inspect) {
       cam.position.set(0.301, 1.539, 0.619)
       cam.lookAt(0.301, 1.539, 0.04)
       cam.fov = 107
@@ -209,7 +305,7 @@ export class Surveillance {
     const destination = watching ? this.target : this.deskTarget
     this.material.uniforms.feed.value = destination.texture
     gl.setRenderTarget(destination)
-    gl.render(this.scene, cam)
+    gl.render(this.feeds[this.channel]?.scene ?? this.scene, cam)
     gl.setRenderTarget(old)
   }
 }

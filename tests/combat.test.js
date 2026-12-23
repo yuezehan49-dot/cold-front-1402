@@ -31,7 +31,14 @@ test('Nine builds, no duplicate charges or retry farming, kit survives old and n
   assert.deepEqual(NorthLine.restore(run.save()), run)
   const raw = JSON.parse(run.save())
   raw.kit.selected = 9
-  assert.equal(NorthLine.restore(JSON.stringify(raw)), null)
+  // A malformed kit degrades to the starter baton instead of voiding the run.
+  const degraded = NorthLine.restore(JSON.stringify(raw))
+  assert.ok(degraded)
+  assert.equal(degraded.leg, run.leg)
+  assert.equal(degraded.stock.total, run.stock.total)
+  assert.deepEqual(degraded.kit, Object.assign(new Arsenal(), { parts: 0 }))
+  assert.equal(degraded.kit.selected, 0)
+  assert.equal(degraded.kit.owned, 1)
   delete raw.kit
   assert.deepEqual(NorthLine.restore(JSON.stringify(raw)).kit, new Arsenal())
 })

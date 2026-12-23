@@ -1,10 +1,21 @@
+import { TapeDeck } from './TapeDeck.js'
 import { evidence, extraLogs } from './Story.js'
+import { channels, describe, tapKey } from './Knock.js'
 
 const el = (id) => document.getElementById(id)
 const line = ([speaker, words]) => '<div class="quote"><b>' + speaker + '</b><span>' + words + '</span></div>'
 const key = (key, label) => '<span><kbd>' + key + '</kbd>' + label + '</span>'
 const option = (n, title, info) => '<div class="route">' + key(n, title) + '<small>' + info + '</small></div>'
 const stamp = (n) => String(n).padStart(2, '0')
+const taps = (title, pattern) =>
+  '<div class="tapRow"><b>' +
+  title +
+  '</b>' +
+  [...pattern.padEnd(3, '0')]
+    .map((beat) => '<span class="beat beat' + beat + '">' + ['待敲', '短', '长'][beat] + '</span>')
+    .join('') +
+  '</div>'
+const tapKeys = key('←', '短敲') + key('→', '长敲') + key('R', '重敲')
 const wave =
   '<div class="wave" aria-hidden="true">' +
   Array.from(
@@ -19,6 +30,7 @@ const wave =
 export class StoryPanel {
   screen = null
   radioTab = 0
+  deck = new TapeDeck()
   constructor(story, sound) {
     this.story = story
     this.sound = sound
@@ -45,7 +57,7 @@ export class StoryPanel {
       picked === 1
         ? '护板　/　B1 体力 +1'
         : picked === 2
-          ? '备用电池　/　货梯供电 +6 秒'
+          ? '换来的电池　/　货梯供电 +6 秒'
           : '强光电容　/　B1 解锁 Q 键强光震慑 1 次'
     this.show(
       'packing',
@@ -97,7 +109,7 @@ export class StoryPanel {
         : s.route === 'gate'
           ? '副闸通电　/　感染者晚 5 秒出闸'
           : s.route === 'archive'
-            ? '录音柜通电　/　' + (s.tape ? '原带已备份' : '到 B1 装入电芯听原带')
+            ? '录音柜通电　/　' + (s.tape ? '原带已备份' : '到 B1 装入电芯拼接母带')
             : '暴雪前　/　已收 ' + s.groups + ' 组物资'
     const notes = evidence
       .map(
@@ -116,6 +128,12 @@ export class StoryPanel {
       )
       .join('')
     const extra =
+      (s.knock
+        ? line([
+            '北岸回电　·　' + describe(s.knock),
+            '有人把三下长短全换了回来。“去北岸，替我把第十三行擦掉。”',
+          ])
+        : '') +
       (s.marketLog ? line([extraLogs.marketLog.title, extraLogs.marketLog.text]) : '') +
       (s.radioAlert ? line(['1402 短波记录', '已向十二楼发送加密预警脉冲，老周提前接通了电容预热。']) : '')
     this.show(
@@ -138,6 +156,7 @@ export class StoryPanel {
     )
   }
   call() {
+    const pattern = this.story.knock
     this.sound.radio()
     this.show(
       'call',
@@ -145,22 +164,77 @@ export class StoryPanel {
       '“你听，她就在门外。”',
       wave +
         [
-          ['贺川　·　未婚夫', '“遥遥，小满上楼找你了。我两只手都拎着吃的，快开门。”'],
+          ['贺川　·　未婚夫', '“遥遥，别挂。小满跟我在门外呢。你听。”'],
           ['门外　·　间隔七秒', '“遥遥姐，开门。”　咔。　“遥遥姐，开门。”'],
           [
             '老周　·　十二楼',
-            '“别开！我孙女烧得站不起来，正躺在我腿上。你从屋里走检修梯，去 B1 给货梯接电。药在冷柜里。”',
+            '“小满就在我腿上，烧得连勺子都握不住了。你走屋里的检修梯，去 B1 给货梯接电，药在冷柜里。”',
           ],
-          ['老周', '“喇叭是我替楼里订来做演习的。备用电只够接一路。拦住感染者，还是查那段声音？”'],
+          pattern
+            ? [
+                '北岸女声　·　已核实　/　' + describe(pattern),
+                '“把手从门把上拿开。去北岸，替我把第十三行擦掉。”她说话前也会先吸两口气。跟我一样。',
+              ]
+            : ['林遥', '两路杂音同时盖住了贺川的声音。有人在敲话筒。我跟小满玩过这个。'],
         ]
           .map(line)
           .join('') +
         option(1, '给副闸供电', '感染者晚 5 秒出闸') +
-        option(2, '接通广播录音柜', '在配电柜调取原带'),
-      key('1 / 2', '对讲机答复，选定后无法更改') + key('Q', '先去查证'),
+        option(2, '接通广播录音柜', '在配电柜拼接录音，取得原带') +
+        (pattern ? '' : option(3, '先敲三下', '辨认另一头的人，再选供电线路')),
+      key('1 / 2', '只能给一路供电，选定后无法更改') + key('Q', '先去查证'),
     )
   }
+  signal(pattern = '', error = '') {
+    this.beats = pattern
+    const tracks = channels(pattern)
+    this.show(
+      'signal',
+      '第七夜　 /　 23:40　　·　　1402 对讲机',
+      tracks.length ? '哪一路有人在听？' : '小满的敲门游戏',
+      line(['林遥', '“我敲三下。短的，你回长的。长的，你回短的。听见了吗？”']) +
+        '<div class="tapDeck">' +
+        taps('我发出的信号', pattern) +
+        tracks.map((track, i) => taps(key(i + 1, '接收 ' + (i ? 'B' : 'A')), track)).join('') +
+        '</div><div class="logpath" role="status">' +
+        (error ||
+          (tracks.length ? '一路只会重复。另一路接住了我的话。' : '用方向键自由敲三下，长短由你决定。')) +
+        '</div>',
+      (tracks.length ? key('1 / 2', '接通这一路') + key('R', '重敲') : tapKeys) + key('Q', '返回来电'),
+    )
+  }
+  callback(pattern, beats = '', error = '') {
+    this.beats = beats
+    this.show(
+      'callback',
+      '十四日　 /　 06:12　　·　　北岸 → 1402',
+      '门把还没转动',
+      line(['第七夜　·　林遥', '“我敲三下。短的，你回长的。长的，你回短的。听见了吗？”']) +
+        '<div class="tapDeck">' +
+        taps('七天前的我', pattern) +
+        taps('此刻的我', beats) +
+        '</div><div class="logpath" role="status">' +
+        (error || '对照上面三下，逐个交换长短。敲对后，列车将先行出发。') +
+        '</div>',
+      tapKeys + key('J', '重选发车方案'),
+    )
+  }
+  tap(code) {
+    const beat = tapKey(code)
+    if (!beat || this.beats.length >= 3) return false
+    this.sound.knock(Number(beat))
+    this.beats += beat
+    return true
+  }
   archive(original = false) {
+    if (original && !this.deck.edit.solved) {
+      this.deck.open(this, () => {
+        this.archive(true)
+        this.editPointer?.(false)
+      })
+      this.editPointer?.(true)
+      return
+    }
     const data = original
       ? [
           ['小满　·　安全演习', '“遥遥姐，开门以前，要先看猫眼！你又忘啦？”'],
@@ -177,7 +251,9 @@ export class StoryPanel {
       'B1　 / 　广播录音柜　　·　　' + (original ? '母带 02' : '播出带 01'),
       original ? '多出来的半句话' : '第七秒，磁带又转回去了',
       wave + data.map(line).join(''),
-      original ? key('F', '保存原带，继续合闸') + key('1', '对比播出带') : key('2', '切换到演习母带'),
+      original
+        ? key('F', '保存原带，继续合闸') + key('1', '对比播出带')
+        : key('2', this.deck.edit.solved ? '查看演习母带' : '拼接演习母带'),
     )
   }
   epilogue() {
@@ -192,7 +268,18 @@ export class StoryPanel {
       'ending',
       '第八天　 / 　06:12　　·　　结局「' + s.ending.name + '」',
       s.ending.title,
-      s.ending.lines.map(line).join('') + '<div class="logpath">' + note + '</div>',
+      s.ending.lines.map(line).join('') +
+        (s.knock
+          ? line([
+              '林遥',
+              s.bill
+                ? '我在小票背面记下三下敲击。再翻过来，收银时间变成了十四日清晨。'
+                : '我把三下敲击抄进手记。对讲机上还亮着那通来电的日期。十四日清晨。',
+            ])
+          : '') +
+        '<div class="logpath">' +
+        note +
+        '</div>',
       key('G', '继续第二幕 · 北岸来信') + key('F', '回到 1402') + key('R', '重玩'),
     )
   }
@@ -216,8 +303,20 @@ export class StoryPanel {
         break
       case 'call':
         if (code === 'KeyQ') this.close()
+        if (n === 3 && !this.story.knock) this.signal()
         if ((n === 1 || n === 2) && this.story.connect(n === 1 ? 'gate' : 'archive')) this.close()
         break
+      case 'signal':
+        if (code === 'KeyQ') this.call()
+        else if (code === 'KeyR') this.signal()
+        else if (this.tap(code)) this.signal(this.beats)
+        else if (this.beats.length === 3 && (n === 1 || n === 2)) {
+          if (this.story.tuneReply(this.beats, n)) this.call()
+          else this.signal(this.beats, '连我的咳嗽也一模一样。是回音。换一路试试。')
+        }
+        break
+      case 'splice':
+        return this.deck.input(code)
       case 'loop':
         if (n === 2) this.archive(true)
         break

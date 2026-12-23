@@ -44,8 +44,12 @@ test('Steps depend on distance, not input duration or blocked movement', () => {
   assert.equal(floorAt('north', 1, 0, 0), 'snow')
   assert.equal(floorAt('depot', null, 0, 0), 'concrete')
 })
-test('Patrol rosters vary and all eight roles appear; hearing, quiet movement and sight differ', () => {
-  assert.equal(new Set(legs.flatMap((l) => l.patrol)).size, roles.length)
+test('Eight patrollers and the station boss appear; hearing, quiet movement and sight differ', () => {
+  const patrol = new Set(legs.flatMap((l) => l.patrol))
+  assert.equal(patrol.size, 8)
+  assert.equal(legs.at(-1).boss, 8)
+  assert.equal(patrol.has(8), false)
+  assert.equal(roles[8].model, 'broadcast')
   assert.deepEqual(detect(roles[0], 5, -1, true, 'quiet', false), { heard: false, seen: false })
   assert.equal(detect(roles[1], 10, -1, false, 'run', false).heard, true)
   assert.equal(detect(roles[0], 10, -1, false, 'run', false).heard, false)

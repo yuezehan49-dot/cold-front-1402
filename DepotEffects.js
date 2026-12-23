@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { particleFiles } from './ModelFiles.js'
-import { random, light } from './World.js'
+import { random, light, share } from './World.js'
 
 const textures = new Map()
 function loadMap(name) {
@@ -10,7 +10,7 @@ function loadMap(name) {
     inline?.remove()
     const pending = new T.TextureLoader().loadAsync(url).then((texture) => {
       texture.colorSpace = T.SRGBColorSpace
-      return texture
+      return share(texture)
     })
     textures.set(name, pending)
   }

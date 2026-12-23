@@ -7,8 +7,8 @@
   <key>CFBundleName</key><string>末日囤货</string>
   <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
   <key>CFBundleIdentifier</key><string>local.coldfront.game1402</string>
-  <key>CFBundleVersion</key><string>11</string>
-  <key>CFBundleShortVersionString</key><string>2.0</string>
+  <key>CFBundleVersion</key><string>12</string>
+  <key>CFBundleShortVersionString</key><string>2.1.0</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleIconFile</key><string>GameIcon.icns</string>
   <key>NSHighResolutionCapable</key><true/>

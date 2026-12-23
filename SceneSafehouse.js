@@ -369,10 +369,9 @@ export class SceneSafehouse {
     // v2.0 articulated desk lamp & interactive shortwave radio tuner on the monitor desk
     prop(desk, 'deskLamp', 0.68, 0.01, -0.22, -0.85, 0.68, false)
     light(desk, 0xffc682, 1.9, 2.4, 0.52, 0.52, -0.14)
-    prop(desk, 'transceiver', -0.72, 0.01, 0.14, 0.42, 0.95)
-    this.target(desk, -0.72, 0.14, 0.14, 0.42, 0.34, 0.34, '1402 短波电台', '扫描应急频段', () => {
-      this.openTuner = true
-    })
+    // Leave the speaker behind the radio and keep the Morse key on the desk.
+    prop(desk, 'transceiver', -0.655, 0.002, 0.233, 0, 0.74)
+    this.target(desk, -0.655, 0.12, 0.233, 0.39, 0.24, 0.32, '1402 短波电台', '扫描应急频段', () => {})
     this.target(monitor, 0, 0, 0.015, 1.18, 0.714, 0.094, '楼道监控', '查看 CAM-01', () => {
       this.watched = this.browsing = true
       this.inspect = false

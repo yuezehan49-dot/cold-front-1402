@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>北岸档案 · 冬装与广播体｜末日囤货</title>
+  <style>
+    :root {color-scheme:dark; --ice:#a1dce9; --rust:#f2ad73; --muted:#96acb7; --line:#2c3e48}
+    * {box-sizing:border-box}
+    body {margin:0; color:#edf2ef; background:radial-gradient(ellipse at 70% 0,#17303a,transparent 68%),#090f13; min-height:100vh; font:15px/1.65 -apple-system,"PingFang SC",sans-serif}
+    main {width:min(94%,1240px); margin:auto; padding:26px 0}
+    header, .heading, footer, .row {display:flex; justify-content:space-between; align-items:center; gap:12px}
+    header,footer {color:var(--muted); font-size:13px}
+    header {padding-bottom:15px; border-bottom:1px solid var(--line); letter-spacing:.12em}
+    header strong {color:var(--ice); letter-spacing:.22em}
+    a {color:var(--ice); text-decoration:none}
+    a:hover {text-decoration:underline}
+    h1 {font:600 clamp(27px,3vw,42px)/1.35 "Songti SC",serif; margin:.45em 0; letter-spacing:.08em}
+    button {font:inherit; color:#bccbd0; cursor:pointer; background:transparent; border:1px solid var(--line); border-radius:4px; padding:7px 11px}
+    button:hover {border-color:var(--ice); color:white}
+    button:focus-visible, a:focus-visible {outline:2px solid var(--rust); outline-offset:3px}
+    [aria-pressed=true] {color:#0e1a1f; background:var(--ice); border-color:var(--ice); font-weight:600}
+    .pair {display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    figure {margin:0; position:relative; overflow:hidden; background:#0a0e10; border:1px solid var(--line); border-radius:4px}
+    figcaption {position:absolute; top:4%; left:4%; color:var(--ice); padding:0 0 0 9px; border-left:2px solid currentColor; letter-spacing:.08em; font-size:13px}
+    figure:first-child figcaption {color:var(--rust)}
+    img {display:block; width:100%; aspect-ratio:40/33; object-fit:cover}
+    nav {display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px}
+    nav button {flex:auto; white-space:nowrap; font-size:14px; padding:8px 5px}
+    small {font:12px ui-monospace,monospace; margin-right:6px; opacity:.8}
+    .row {padding:18px 0; border-bottom:1px solid var(--line); margin-bottom:14px}
+    h2 {margin:0; font-size:21px; letter-spacing:.05em}
+    p {margin:3px 0 0; color:#bfd1d9}
+    .stat {white-space:nowrap; color:var(--muted); text-align:right; font-size:13px}
+    #faces {font:21px ui-monospace,monospace; display:block; color:var(--rust)}
+    @media(max-width:700px){
+      main {padding:13px 0} header {letter-spacing:0}
+      h1 {font-size:22px} .heading {flex-wrap:wrap; margin-bottom:10px}
+      nav {display:grid; grid-template-columns:repeat(3,1fr); margin-bottom:10px}
+      .pair {grid-template-columns:1fr; gap:6px} footer {flex-wrap:wrap}
+      .row {align-items:flex-start} button {font-size:13px} p {font-size:14px}
+    }
+    @media(max-width:340px){
+      nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+      nav button:last-child {grid-column:1/-1}
+      header, .row {flex-wrap:wrap}
+      .stat {display:flex; gap:6px}
+      figcaption {font-size:11px}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header><strong>末日囤货　/　北岸档案</strong><a href="../dist/末日囤货.html">打开离线游戏 ↗</a></header>
+  <div class="heading">
+    <h1>冬装与广播体</h1>
+    <div>
+      <button id="compare" aria-pressed="true">新旧对比</button>
+      <button id="full" aria-pressed="false">冬装全身</button>
+    </div>
+  </div>
+  <nav aria-label="切换感染者"></nav>
+  <div class="pair">
+    <figure><img id="left" alt=""><figcaption id="leftLabel"></figcaption></figure>
+    <figure><img id="right" alt=""><figcaption id="rightLabel"></figcaption></figure>
+  </div>
+  <div class="row" aria-live="polite">
+    <div><h2 id="role"></h2><p id="note"></p></div>
+    <div class="stat"><span id="faces"></span>新版三角面</div>
+  </div>
+  <footer>
+    <span>按 1–9 或 ← → 换人。进入游戏的「感染者图鉴」可拖动旋转，按空格看动作。</span>
+    <a href="../public/models/CREDITS.txt">模型与动画署名 ↗</a>
+  </footer>
+</main>
+<script>
+  const cast = [
+    ['巡线员',13672,'头灯绑在棉帽上，灯光跟着头部晃动。深蓝抢修服的袖口和肩膀积着一层薄雪。'],
+    ['寻声者',13846,'米白羽绒服垂到膝下，下摆已经开裂。她把半张脸藏进红围巾，歪头听你的脚步。'],
+    ['调度员',13598,'歪帽檐下还挂着半副眼镜。切到全身，能看见他手里那截断掉的信号旗。'],
+    ['霜裂者',13135,'冰壳从左眼蔓延到肩膀。看见这边肩膀往下一沉，就该横移避开冲刺了。'],
+    ['破门工',13330,'厚重的橘红隔热服、缠在右臂的铁链和起雾的面罩，让人从远处就能认出他。'],
+    ['鸣哨人',13337,'旧黄安全帽下露出一枚冻住的哨子。等他仰头呼援，马上用闪光打断。'],
+    ['追迹者',13281,'雪地迷彩棉服上覆着灰霜，风镜压在防毒面罩上方。绕过路障时，留意他抄近路。'],
+    ['伏地者',12484,'毛线帽、棉袄和手套沾了雪泥。从侧面能看见他用两只手撑起上身，拖着伤腿前行。'],
+    ['冻核清道夫',14400,'终站第二波。引到橙色火桶旁融冰，趁它停住，绕到 BX-17 背后按 Z 重击红灯。']
+  ]
+  const byId = id => document.getElementById(id)
+  let current = 0, full = false
+  const buttons = cast.map(([name], i) => {
+    const b = document.createElement('button')
+    const num = document.createElement('small')
+    num.textContent = '0' + (i+1)
+    b.append(num,name)
+    b.onclick = () => show(i)
+    document.querySelector('nav').append(b)
+    return b
+  })
+  function show(i) {
+    current = (i + cast.length) % cast.length
+    const [name, count, note] = cast[current]
+    const number = current + 1, boss = number === 9
+    buttons.forEach((button,k) => button.setAttribute('aria-pressed', k === current))
+    byId('compare').textContent = boss ? '首领特写' : '新旧对比'
+    byId('compare').setAttribute('aria-pressed',!full)
+    byId('full').setAttribute('aria-pressed',full)
+    function photo(side, src, caption) {
+      byId(side).src = src
+      byId(side).alt = name + ' · ' + caption
+      byId(side + 'Label').textContent = caption
+    }
+    const face = 'winter/face' + number + '.webp'
+    const body = 'winter/body' + number + '.webp'
+    if (boss) {
+      photo('left', full ? body : face, '冰甲正面')
+      photo('right', full ? 'winter/back9.webp' : 'winter/kit9.webp', 'BX-17 广播机')
+    } else if (full) {
+      photo('left', face, '冬装 · 半身')
+      photo('right', body, '冬装 · 全身')
+    } else {
+      photo('left', 'v20/' + current + '.jpg', '2.0 旧版')
+      photo('right', face, '冬装新版')
+    }
+    byId('faces').textContent = count.toLocaleString('zh-CN')
+    byId('role').textContent = name
+    byId('note').textContent = note
+  }
+  byId('compare').onclick = () => { full=false; show(current) }
+  byId('full').onclick = () => { full=true; show(current) }
+  document.addEventListener('keydown',e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    if (/^[1-9]$/.test(e.key)) show(Number(e.key)-1)
+    if (e.key === 'ArrowLeft') show(current-1)
+    if (e.key === 'ArrowRight') show(current+1)
+  })
+  show(0)
+</script>
+</body>
+</html>

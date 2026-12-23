@@ -28,7 +28,7 @@ export function offhand(clip) {
 }
 
 // Measured forward hand extension in the source motions, in seconds.
-const contactTime = [0.69, 0.66, 0.69, 0.66, 0.77, 0.69, 0.69, 0.89]
+const contactTime = [0.69, 0.66, 0.69, 0.66, 0.77, 0.69, 0.69, 0.89, 0.77]
 export function strikePose(id, age, windup) {
   const u = age / windup
   const peak = contactTime[id]
@@ -85,7 +85,7 @@ class Foot {
     ankle.getWorldPosition(c)
     toe.getWorldPosition(end)
     // Check the heel and toe tips, not just the centre of the ankle.
-    const sole = this.id === 4 ? 0.105 : this.id === 1 ? 0.084 : 0.091
+    const sole = [4, 8].includes(this.id) ? 0.105 : this.id === 1 ? 0.084 : 0.091
     const heelHeight = c.y - sole * ankle.matrixWorld.elements[5] - 0.057 * ankle.matrixWorld.elements[9]
     const toeHeight = end.y - 0.026 * toe.matrixWorld.elements[5] + 0.075 * toe.matrixWorld.elements[9]
     const gap =
@@ -130,9 +130,7 @@ export class InfectedMotion {
     this.marks = []
     this.id = id
     const bone = (name) => rig.actor.getObjectByName('mixamorig' + name)
-    this.face = rig.actor.getObjectByName('InfectedFace')
-    this.teeth = rig.actor.getObjectByName('LowerTeeth')
-    this.bite = this.teeth?.position.clone()
+    this.fx = rig.fx
     this.parts = {}
     for (const key of [
       'Hips',
@@ -191,7 +189,7 @@ export class InfectedMotion {
     const { sample, actions, idle, walk, mixer } = this.rig
     const id = this.id,
       crawl = id === 7,
-      heavy = id === 4
+      heavy = id === 4 || id === 8
     const { clock, weight, load, impact } = strikePose(id, age, windup)
     const delta = clamp(dt, 0, 0.08)
     const blend = (from, to, speed) => (!delta ? to : damp(from, to, speed, delta))
@@ -206,7 +204,8 @@ export class InfectedMotion {
     const stride = crawl ? 1.26 : lerp(heavy ? 1.25 : id === 3 ? 1.16 : 1.07, 2.24, sprint)
     this.cycle = (this.cycle + Math.min(0.27, metres / stride)) % 1
     const theta = this.cycle * 2 * pi
-    const phase = this.cycle + (0.018 + 0.013 * (id % 3)) * sin(theta)
+    const phase =
+      this.cycle + (heavy ? 0.056 : 0.026 + 0.011 * (id % 3)) * sin(theta) + 0.014 * (1 - Math.cos(theta))
     const time = t * (0.8 + id * 0.026) + id * 1.91 + seed
     const shake = sin(time * 1.57) + 0.38 * sin(time * 3.33)
     const recoilAge = Math.min(recoil, 0.84)
@@ -261,20 +260,30 @@ export class InfectedMotion {
     j.Head.rotateY(0.25 * this.look + 0.069 * sin(time * 1.29) * (1 - stalk) - 0.2 * lead * impact)
     j.Head.rotateZ(0.041 * sin(time * 1.96) + 0.034 * drift - 0.08 * recoilPulse)
     j.Jaw?.rotateX(0.047 * shake + 0.059 * stalk + 0.104 * impact + 0.066 * this.stagger)
-    if (this.face) {
-      const gape = clamp(
-        (j.Jaw.rotation.x - 0.06) * 1.63 +
-          0.16 * stalk +
-          0.33 * impact +
-          0.22 * this.shout +
-          (crawl ? 0.42 : id === 3 ? 0.16 : 0),
-        0.04,
-        1,
-      )
-      this.face.morphTargetInfluences[0] = gape
-      this.teeth.position.copy(this.bite)
-      this.teeth.position.y -= 0.017 * gape
-      this.teeth.position.z -= 0.005 * gape
+    const tic = (time + id * 0.93) % (2.74 + 0.14 * (id % 5))
+    j.Head.rotateZ(
+      (id === 1 ? -0.27 - 0.064 * sin(time * 1.4) : 0) +
+        0.245 * Math.exp(-((tic - 0.24) ** 2) / 0.006) * (1 - hurt),
+    )
+    if (id === 5) j.Head.rotateX(-0.24 * this.shout)
+    if (this.fx) {
+      const fx = this.fx
+      if (fx.vapor) {
+        const exhale = cry > 0 ? cry : age < 0.95 ? age : time % 3.41
+        const u = clamp(exhale / 0.91, 0, 1)
+        const steam = fx.vapor
+        steam.visible = u > 0 && u < 1
+        steam.position.set(0.022 * sin(3 * u + id), 0.02 + u * u * 0.103, 0.153 + u * 0.304)
+        steam.scale.set(0.059 + u * 0.29, 0.061 + u * 0.208, 1)
+        steam.material.rotation = 0.73 * u + id
+        steam.material.opacity = sin(pi * u) * (cry || age < 0.95 ? 0.63 : 0.29)
+      }
+      if (id === 0) {
+        fx.beam.visible = !preview
+        fx.blink.value = 3.5 + 0.6 * sin(time * 4) - 2.25 * Math.max(0, sin(time * 5)) ** 24
+        if (fx.lamp) fx.lamp.material.opacity = 0.128 * fx.blink.value
+      }
+      if (id === 8 && preview) fx.blink.value = 1.1 + 6.8 * (1 - smoothstep(t % 7, 0, 0.7))
     }
     for (const side of [-1, 1]) {
       const prefix = side < 0 ? 'Right' : 'Left'

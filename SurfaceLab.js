@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { random, pbr, TAU } from './World.js'
+import { random, pbr, share, TAU } from './World.js'
 import { texture, rect } from './DecalTextureFactory.js'
 
 const fields = new Map(),
@@ -119,7 +119,7 @@ function field(kind) {
       const l = 127 / Math.sqrt(1 + a * a + b * b)
       normal.set([128 + a * l, 128 + b * l, 128 + l, 255], i * 4)
     }
-  const maps = [dataMap(normal, n), dataMap(rough, n)]
+  const maps = [share(dataMap(normal, n)), share(dataMap(rough, n))]
   fields.set(kind, maps)
   return maps
 }
@@ -167,7 +167,7 @@ export function finish(source, kind, roughness, metalness = 0, strength = 1, u =
   m.normalMap = normal
   m.normalScale.setScalar(strength)
   m.roughnessMap = rough
-  finishes.set(key, m)
+  finishes.set(key, share(m))
   return m
 }
 

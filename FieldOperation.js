@@ -1,10 +1,12 @@
+import { tapeKnock } from './Knock.js'
+
 // Each instrument produces the same three signals that the story log and
 // checkpoint code expect. No unfinished panel is written to the save slot.
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
 const frequencies = [1032, 876, 914]
 const pressure = [68, 29, 54]
 const knock = [
-  [1, 1, 2],
+  [...tapeKnock].map(Number),
   [2, 1, 2, 1],
   [1, 2, 2, 1, 1],
 ]
@@ -17,8 +19,9 @@ export class FieldOperation {
   entered = []
   levels = [0, 0, 1]
   tip = ''
-  constructor(leg) {
+  constructor(leg, firstKnock = '') {
     this.leg = leg
+    this.firstKnock = firstKnock ? [...firstKnock].map(Number) : knock[0]
   }
   get target() {
     return (this.leg === 1 ? frequencies : pressure)[this.stage]
@@ -31,7 +34,7 @@ export class FieldOperation {
     return 100 * (1 - Math.abs(1 - u))
   }
   get pattern() {
-    return knock[this.stage]
+    return this.stage === 0 ? this.firstKnock : knock[this.stage]
   }
   get showing() {
     return this.leg === 3 && this.elapsed < this.pattern.length * 0.76 + 0.45

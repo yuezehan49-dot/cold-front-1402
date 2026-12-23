@@ -7,8 +7,18 @@ export function random(seed = 1402) {
 }
 const geometries = new Map(),
   materials = new Map()
+// GPU objects that are intentionally reused across scenes. A scene teardown
+// must never dispose these — only exclusive meshes, materials and textures.
+const shared = new WeakSet()
+export function share(resource) {
+  if (resource && typeof resource === 'object') shared.add(resource)
+  return resource
+}
+export function isShared(resource) {
+  return shared.has(resource)
+}
 function cached(cache, key, create) {
-  if (!cache.has(key)) cache.set(key, create())
+  if (!cache.has(key)) cache.set(key, share(create()))
   return cache.get(key)
 }
 export function pbr(color, roughness = 0.65, metalness = 0) {
@@ -48,8 +58,8 @@ export function mesh(parent, geo, mat, x = 0, y = 0, z = 0) {
   parent.add(m)
   return m
 }
-const cube = new T.BoxGeometry(),
-  quad = new T.PlaneGeometry()
+const cube = share(new T.BoxGeometry()),
+  quad = share(new T.PlaneGeometry())
 export function box(parent, mat, w, h, d, x, y, z, r = 0) {
   const geo = r
     ? cached(geometries, 'b' + [w, h, d, r], () => new RoundedBoxGeometry(w, h, d, r < 0.016 ? 1 : 2, r))
@@ -115,11 +125,13 @@ export function contact(parent, w, d, x, y, z, opacity = 0.6) {
     g.addColorStop(1, '#09040500')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 128, 128)
-    shadowMat = new T.MeshBasicMaterial({
-      map: new T.CanvasTexture(canvas),
-      transparent: true,
-      depthWrite: false,
-    })
+    shadowMat = share(
+      new T.MeshBasicMaterial({
+        map: share(new T.CanvasTexture(canvas)),
+        transparent: true,
+        depthWrite: false,
+      }),
+    )
   }
   const material = cached(materials, 'shadow' + opacity, () => Object.assign(shadowMat.clone(), { opacity }))
   return plane(parent, material, w, d, x, y, z, 0, -Math.PI / 2)
@@ -159,9 +171,20 @@ export function batch(root) {
 export function obstacle(list, x, z, w, d, margin = 0.24) {
   list.push([x - w / 2 - margin, x + w / 2 + margin, z - d / 2 - margin, z + d / 2 + margin])
 }
+export function groundY(area, x, z) {
+  for (const [left, right, start, end, from, to] of area.ramps ?? [])
+    if (x >= left && x <= right && z >= start && z <= end)
+      return from + ((to - from) * (z - start)) / (end - start)
+  return area.zones?.find(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d)?.[4] ?? 0
+}
+export function sameFloor(area, a, b, limit = 2) {
+  return Math.abs(groundY(area, a.x, a.z) - groundY(area, b.x, b.z)) <= limit
+}
 export function move(scene, pos, delta) {
   const [xmin, xmax, zmin, zmax] = scene.bounds
-  const blocked = (x, z) => scene.blocks.some(([a, b, c, d]) => x > a && x < b && z > c && z < d)
+  const blocked = (x, z) =>
+    (scene.zones && !scene.zones.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d)) ||
+    scene.blocks.some(([a, b, c, d]) => x > a && x < b && z > c && z < d)
   const x = T.MathUtils.clamp(pos.x + delta.x, xmin, xmax),
     z = T.MathUtils.clamp(pos.z + delta.z, zmin, zmax)
   if (!blocked(x, pos.z)) pos.x = x
@@ -202,4 +225,41 @@ export function visible(blocks, a, b) {
     if (blocks.some(([l, r, f, t]) => x > l && x < r && z > f && z < t)) return false
   }
   return true
+}
+
+const TEX_SLOTS = [
+  'map',
+  'normalMap',
+  'roughnessMap',
+  'metalnessMap',
+  'emissiveMap',
+  'alphaMap',
+  'aoMap',
+  'envMap',
+  'lightMap',
+  'bumpMap',
+  'displacementMap',
+  'specularMap',
+]
+// Free only GPU objects this scene owns. Shared cache entries stay alive so a
+// later scene can keep using them. When ownership is unclear the object is left
+// alone — a slow leak is safer than a black material mid-run.
+export function disposeExclusive(root) {
+  if (!root) return
+  root.traverse((m) => {
+    if (m.isLight) m.shadow?.dispose()
+    if (m.isInstancedMesh || m.isMesh || m.isPoints || m.isSprite || m.isLine) {
+      const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : []
+      for (const mat of mats) {
+        if (!mat || isShared(mat)) continue
+        for (const slot of TEX_SLOTS) {
+          const tex = mat[slot]
+          if (tex && !isShared(tex)) tex.dispose()
+        }
+        mat.dispose()
+      }
+      if (m.geometry && !isShared(m.geometry)) m.geometry.dispose()
+    }
+    if (m.isSkinnedMesh && m.skeleton) m.skeleton.dispose()
+  })
 }

@@ -87,7 +87,7 @@
         'apartment',
         'hospital',
         'tower',
-        'dermis',
+        'broadcast',
         'zombie',
         'neighbor',
         'clerk',
@@ -108,21 +108,59 @@
         'rack',
         'cageLamp',
         'tins',
+        'ammoBox',
+        'transceiver',
       ].every((k) => ids.includes(k))
     )
       throw Error('incomplete local models: ' + ids)
+    // The verifier's native slot is in memory. Exercise two real title reloads
+    // without reading or modifying the player's preferences.
+    if (performance.getEntriesByType('navigation')[0]?.type === 'reload' || history.state) {
+      if (!['verify-new', 'verify-resume'].includes(history.state)) throw Error('lost verification stage')
+      if (el('continueNorth').hidden) throw Error('missing continue button after title reload')
+      key('KeyM')
+      steady = true
+      const fresh = history.state === 'verify-new'
+      mark(history.state)
+      el(fresh ? 'north' : 'continueNorth').click()
+      await until(() => el('story').dataset.screen === 'brief')
+      if (fresh) {
+        if (!el('storyBody').textContent.includes('旧存档已保留')) throw Error('missing save warning')
+        key('KeyF')
+        key('KeyK')
+        key('Digit3')
+        key('KeyF')
+        await frame()
+        if (!el('weaponTitle').textContent.includes('钩刃')) throw Error('new run did not craft')
+        history.replaceState('verify-resume', '')
+        window.desktopPause()
+        el('returnTitle').click()
+        return
+      }
+      if (!el('storyBody').textContent.includes('护士推车')) throw Error('checkpoint overwritten')
+      if (!el('storyBody').textContent.includes('长、短、短')) throw Error('lost knock on reload')
+      key('KeyF')
+      await frame()
+      if (!el('weaponTitle').textContent.includes('重锤') || el('total').textContent !== '52')
+        throw Error('resume lost equipment or supplies')
+      send(
+        'ok: 44 models, combat, CCTV timeline, tape splice, live signal, Echo ending, ward, title reload, protected checkpoint and resume',
+      )
+      return
+    }
     send('step: title ' + (await pixels()))
     el('bestiary').click()
-    for (let i = 1; i <= 8; i++) {
+    for (let i = 1; i <= 9; i++) {
       key('Digit' + i)
       await frame()
       if (
         el('guideTitle').textContent !==
-        ['巡线员', '寻声者', '调度员', '霜裂者', '破门工', '鸣哨人', '追迹者', '伏地者'][i - 1]
+        ['巡线员', '寻声者', '调度员', '霜裂者', '破门工', '鸣哨人', '追迹者', '伏地者', '冻核清道夫'][i - 1]
       )
         throw Error('guide missing')
       send('step: ' + el('guideTitle').textContent + ' ' + (await pixels()))
     }
+    key('Digit8')
     for (const action of ['爬行', '攻击', '受击', '待机']) {
       key('Space')
       await frame()
@@ -188,6 +226,15 @@
       send('step: ' + title)
     }
     await until(() => el('hud').classList.contains('watch'))
+    for (const n of [4, 3, 2]) {
+      key('Digit' + n)
+      await frame()
+      key('Space')
+      await frame()
+    }
+    if (!el('feedback').textContent.includes('时间线已拼合')) throw Error('CCTV replay')
+    key('Digit1')
+    await frame()
     key('Space')
     send('step: monitor ' + (await pixels()))
     key('KeyF')
@@ -197,6 +244,14 @@
     key('KeyB')
     key('KeyQ')
     if (el('story').dataset.screen !== 'call') throw Error('radio')
+    key('Digit3')
+    key('ArrowRight')
+    key('ArrowLeft')
+    key('ArrowLeft')
+    key('Digit2')
+    if (!el('storyBody').textContent.includes('是回音')) throw Error('accepted a recording')
+    key('Digit1')
+    if (!el('storyBody').textContent.includes('已核实')) throw Error('missed live signal')
     key('Digit2')
     await until(() => el('progress').textContent.includes('按 F 下楼'))
     key('KeyG')
@@ -215,13 +270,11 @@
         'stove',
         'lampPost',
         'megaphone',
-        'ammoBox',
         'barrel',
         'junction',
         'generator',
         'tools',
         'fuel',
-        'transceiver',
         'pallet',
         'wrench',
       ].every((id) => el('viewport').dataset.models.split(', ').includes(id))
@@ -263,6 +316,13 @@
     await use('应急配电柜')
     if (el('story').dataset.screen !== 'loop') throw Error('broadcast')
     key('Digit2')
+    if (el('story').dataset.screen !== 'splice') throw Error('missing tape editor')
+    await until(() => el('tapeTrack').dataset.ready === 'true')
+    key('Space')
+    if (!el('playTape').textContent.includes('停止')) throw Error('missing tape playback')
+    key('KeyF')
+    if (el('story').dataset.screen !== 'splice') throw Error('accepted scrambled tape')
+    for (const code of ['Digit2', 'ArrowLeft', 'Digit4', 'ArrowLeft', 'ArrowLeft', 'KeyF']) key(code)
     if (el('story').dataset.screen !== 'original') throw Error('master tape')
     key('Space')
     await frame()
@@ -302,6 +362,7 @@
     key('KeyG')
     await until(() => el('story').dataset.screen === 'brief')
     if (!el('storyBody').textContent.includes('回声')) throw Error('ending carryover')
+    if (!el('storyBody').textContent.includes('长、短、短')) throw Error('missing night signal')
     key('KeyF')
     await frame()
     await walk('KeyW', 19)
@@ -326,8 +387,9 @@
     key('KeyZ')
     await frame()
     if (el('swingMeter').style.transform === 'scaleX(1)') throw Error('strike')
-    send(
-      'ok: 44 models, crafting, heavy attack, story, lift, Echo ending, ring, North Line handoff, ward task',
-    )
+    mark('return to title after crafting')
+    history.replaceState('verify-new', '')
+    window.desktopPause()
+    el('returnTitle').click()
   })
 })()
