@@ -5,7 +5,7 @@
 <p><code>Three.js r171</code> · <code>WebGL 2</code> · <code>Web Audio</code> · <code>Vite 7</code> · <code>Swift</code> · <code>MIT</code></p>
 </div>
 
-[下载离线游戏](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.1.0/ColdFront.html) · [v2.1.0 修改日志](CHANGELOG.md) · [美术与音效署名](public/models/CREDITS.txt)
+**[在线试玩](https://yuezehan49-dot.github.io/cold-front-1402/)** · [下载离线游戏](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.1.0/ColdFront.html) · [v2.1.0 修改日志](CHANGELOG.md) · [美术与音效署名](public/models/CREDITS.txt)
 
 ## 2.1.0 北岸突围与磁带拼接
 
@@ -17,7 +17,9 @@
 
 ### 快速开始
 
-下载上方的 `ColdFront.html`，用支持 WebGL 2 的桌面浏览器打开。想体验磁带拼接，从第一幕开始，在 1402 接来电时选 2。想直接玩北岸五站，从标题页进入「Ⅱ 北岸来信」。
+在支持 WebGL 2 的电脑浏览器中打开[游戏页面](https://yuezehan49-dot.github.io/cold-front-1402/)，等资源加载完成后点击开始。使用键盘和鼠标，无需登录。也可以下载 `ColdFront.html` 离线游玩。在线版和离线版的存档各自保存在本机。
+
+想体验磁带拼接，从第一幕开始，在 1402 接来电时选 2。想直接玩北岸五站，从标题页进入「Ⅱ 北岸来信」。
 
 要从源码运行，使用 Node.js 22.12+，在终端执行以下命令。
 
