@@ -185,6 +185,13 @@ export class ParticleSystem {
       return false
     })
   }
+  setSnowfall(intensity) {
+    // Draw a stable subset of the same flakes as the front reaches this area.
+    for (const geo of this.snowFields ?? []) {
+      const count = Math.round(geo.attributes.position.count * intensity / 100)
+      geo.setDrawRange(0, count)
+    }
+  }
   snow() {
     const geo = new T.BufferGeometry(),
       count = 17600
@@ -221,6 +228,8 @@ export class ParticleSystem {
           gl_FragColor=vec4(.66,.82,.99,alpha*(1.-smoothstep(.015,.63,len)));
         }`,
     })
+    this.snowFields ??= []
+    this.snowFields.push(geo)
     const snow = new T.Points(geo, mat)
     snow.frustumCulled = false
     this.scene.add(snow)

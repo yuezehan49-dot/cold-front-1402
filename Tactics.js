@@ -315,6 +315,7 @@ export class Tactics {
       a.sound.releaseGate()
     } else if (f.type === 'rescue' || f.type === 'cache') {
       if (f.type === 'rescue' && !run.stock.spend(1)) return '需要 1 件物资'
+      if (f.type === 'rescue') run.world.event(run.leg, 'rescue')
       run.claimed |= 1 << run.leg
       run.kit.parts += 3
       run.stock.store('oil', 1)
@@ -327,6 +328,7 @@ export class Tactics {
     } else if (f.type === 'alarm') {
       f.timer = 10
       f.done = true
+      run.world.event(run.leg, 'broadcast')
       this.call(f.center, 10, 27)
       a.sound.siren()
     } else if (f.type === 'electric') {
@@ -442,6 +444,7 @@ export class Tactics {
       if (id === 1 && t < 3) continue
       if (!o.active) {
         o.active = true
+        if (id === 1 || id === 3) a.run.world.noise(a.run.leg, id === 1 ? 38 : 17)
         fx.visible = true
         if (id === 0 || id === 3) {
           a.sound.hiss(850, 130, 0.76, 0.38, 0, true)

@@ -143,8 +143,12 @@
       await frame()
       if (!el('weaponTitle').textContent.includes('重锤') || el('total').textContent !== '52')
         throw Error('resume lost equipment or supplies')
+      key('KeyN')
+      key('ArrowRight')
+      if (!document.querySelector('.wmSend').disabled) throw Error('lost radio orders on resume')
+      key('KeyN')
       send(
-        'ok: 44 models, combat, CCTV timeline, tape splice, live signal, Echo ending, ward, title reload, protected checkpoint and resume',
+        'ok: world forecast, radio resume, 44 models, combat, CCTV timeline, tape splice, live signal, Echo ending, ward, title reload, protected checkpoint and resume',
       )
       return
     }
@@ -368,6 +372,18 @@
     await walk('KeyW', 19)
     await use('值班台')
     if (!el('progress').textContent.includes('护士推车')) throw Error('north step')
+    key('KeyN')
+    if (el('story').dataset.screen !== 'world' || document.querySelectorAll('.wmSite').length !== 5)
+      throw Error('rescue radio map')
+    key('ArrowRight')
+    key('Digit3')
+    if (!document.querySelector('.wmOutcome').textContent.includes('供热站'))
+      throw Error('missing adjacent station forecast')
+    key('Digit1')
+    key('KeyF')
+    if (!el('story').hidden) throw Error('radio dispatch')
+    await frame()
+    await frame()
     key('KeyJ')
     if (!el('storyBody').textContent.includes('已存到本机')) throw Error('checkpoint')
     key('KeyJ')

@@ -1,3 +1,4 @@
+import { population } from './WorldModel.js'
 import { tools } from './Tactics.js'
 import { plans } from './Assignments.js'
 import { legs, openings, results } from './NorthLine.js'
@@ -75,7 +76,7 @@ export function brief(panel, r, continuing, protectedSlot) {
       back +
       '<div class="logpath">' +
       plans[r.leg] +
-      '</div><div class="lognext">F 交互，K 制作武器，Q 闪光。1 火瓶，2 喇叭，3 捕兽夹，4 信号弹。按 J 查配方。</div>',
+      '</div><div class="lognext">F 交互，K 制作武器，Q 闪光。1 火瓶，2 喇叭，3 捕兽夹，4 信号弹。按 J 查配方。按 N 打开北岸电台，推演风雪和撤离路线。</div>',
     next,
   )
 }
@@ -211,6 +212,17 @@ export function finish(panel, r) {
           )
         : quote('小满', '“遥遥姐，照片洗好了！你看，站台钟终于走到六点十三分了。”')) +
       bonus +
+      quote(
+        '北岸电台　·　外勤回报',
+        '五支外勤队中，' +
+          r.world.parties +
+          ' 支已抵达避难所，共 ' +
+          r.world.safe +
+          ' / ' +
+          population +
+          ' 人。' +
+          (r.world.safe === population ? '五个频道依次报了平安。' : '未抵达的队伍仍在路上。'),
+      ) +
       '<div class="logpath">第七夜 · ' +
       r.opening +
       '　 /　收信 ' +

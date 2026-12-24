@@ -156,6 +156,7 @@ export class Melee {
       for (let k = 0; k < 6; k++) move(area, q, push)
     }
     document.getElementById('hitMark').classList.toggle('kill', !!dead)
+    area.run.world?.noise(area.run.leg ?? 0, heavy ? 12 : 6)
     if (gain) this.save()
     if (dead) this.notify('击倒 × ' + dead + (gain ? '　零件 +' + gain : ''))
     else if (hits.length) {

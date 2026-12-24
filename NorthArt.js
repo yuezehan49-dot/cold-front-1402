@@ -931,17 +931,20 @@ export function weather(area, p, dt) {
     area.sun.intensity = 1.55 + 1.74 * dawn
     return
   }
+  const front = area.run.world.zones[leg].snow / 100
+  scene.fog.density = 0.024 + 0.031 * front
+  area.sun.intensity = (leg === 4 ? 1.55 : 1.91) * (1.18 - front * 0.46)
   area.flurries.forEach((obj, i) => obj.position.set(p.x, p.y, p.z + 3 + i * 17))
   if (leg === 1) {
     const pulse = t % 7
     area.headlights.color.setScalar(pulse < 0.49 ? 6 : 0.33)
-    area.sun.intensity = pulse < 0.49 ? 4.3 : 1.96
+    if (pulse < 0.49) area.sun.intensity = 4.3
     if (pulse < dt) area.sound.relay(false)
   }
   if (leg === 3) {
     const storm = T.MathUtils.smoothstep(t % 23, 14, 16) * (1 - T.MathUtils.smoothstep(t % 23, 20, 22))
-    area.whiteout = storm * (area.flareNear ? 0.09 : 1)
-    scene.fog.density = 0.031 + area.whiteout * 0.55
+    area.whiteout = storm * (0.56 + 0.44 * front) * (area.flareNear ? 0.09 : 1)
+    scene.fog.density += area.whiteout * 0.55
     scene.fog.color.setRGB(0.035 + 0.44 * storm, 0.068 + 0.53 * storm, 0.12 + 0.59 * storm)
   }
   const s = area.sun

@@ -249,6 +249,7 @@ export class ScenePlow {
   update(dt, p, cam, keys) {
     const v = this.plow
     this.time += dt
+    this.scene.fog.density = 0.018 + this.run.world.zones[4].snow * 0.00014
     const held = (code) => Number(keys.has(code))
     const event = v.step(dt, {
       gas: held('KeyW') - held('KeyS'),
@@ -256,6 +257,7 @@ export class ScenePlow {
       brake: held('Space'),
     })
     const z = -v.distance
+    if (event === 'smash' || event === 'crash') this.run.world.noise(4, event === 'crash' ? 30 : 12)
     if (event === 'smash') {
       this.banks[v.banks - 1].visible = false
       for (const dx of [-1.3, 0, 1.3]) this.particles.shatter(new T.Vector3(v.x + dx, 0, z), 1)

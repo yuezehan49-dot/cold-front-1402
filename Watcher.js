@@ -107,7 +107,14 @@ export class Watcher {
       area.sound.voice('roam', this.index, d, area.pan(pos), !sightline)
       this.nextGroan = t + 5 + Math.random() * 6
     }
-    const { seen, heard } = detect(role, d, dot, sightline, pace, this.alert && !this.bait)
+    const { seen, heard } = detect(
+      role,
+      d / (area.conditions?.senses ?? 1),
+      dot,
+      sightline,
+      pace,
+      this.alert && !this.bait,
+    )
     for (const key of ['stun', 'cool', 'memory', 'bait', 'wait']) this[key] = Math.max(0, this[key] - dt)
     if (this.stun) return this.animate(t, dt)
     const draws = this.bait > 0 && d > 1.95
@@ -243,7 +250,14 @@ export class Watcher {
           steer.z += (pos.z - at.z) * f
         }
       }
-    if (speed) move(area, pos, steer.clampLength(0, 1).multiplyScalar(speed * dt))
+    if (speed)
+      move(
+        area,
+        pos,
+        steer
+          .clampLength(0, 1)
+          .multiplyScalar(speed * dt * (this.alert ? (area.conditions?.pursuit ?? 1) : 1)),
+      )
     this.animate(t, dt)
   }
   animate(t, dt) {

@@ -158,6 +158,7 @@ export class SceneNorth {
         if (winch) this.tell(this.field.use(winch, this.landing))
         this.pulse.visible = true
         this.pulse.position.copy(this.landing)
+        this.run.world.noise(this.run.leg, 14)
         this.sound.lure(this.pan(this.landing))
         for (const e of this.enemies)
           if (distance(e.actor.position, this.landing) < (e.index === 1 ? 18 : 12))
@@ -361,6 +362,7 @@ export class SceneNorth {
     this.pushCool = Math.max(0, this.pushCool - dt)
     this.time += dt
     this.soup = Math.max(0, this.soup - dt)
+    this.conditions = this.run.world.read(this.run.leg)
     this.field.tick(dt, p, pace)
     this.hearts = Math.max(0, this.hearts)
     weather(this, p, dt)
@@ -392,11 +394,15 @@ export class SceneNorth {
       }
     }
     this.nearHeat = nearHeat
-    const temp = this.run.map.temp
+    const temp = this.conditions.temp
+    if (!this.run.alarm && !this.ride) {
+      const value = (temp < 0 ? '−' : '+') + Math.abs(temp) + '°C'
+      if (el('time').textContent !== value) el('time').textContent = value
+    }
     if (nearHeat || temp > 0 || this.soup || this.ride) {
       this.warmth = Math.min(100, this.warmth + (nearHeat ? 16 : 6) * dt)
     } else {
-      const chill = Math.abs(temp) * 0.048 // ~0.7%/s at -14C, ~1.87%/s at -39C
+      const chill = this.conditions.chill
       this.warmth = Math.max(8, this.warmth - chill * dt)
     }
     this.flash.intensity *= Math.exp(-10 * dt)

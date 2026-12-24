@@ -13,6 +13,9 @@ import { assets } from './AssetRegistry.js'
 import { ParticleSystem } from './ParticleSystem.js'
 import { FieldGuide, guideControls } from './FieldGuide.js'
 import { SceneNorth } from './SceneNorth.js'
+import './WorldRadio.css'
+import { WorldRadio } from './WorldRadio.js'
+import { WorldModel, population } from './WorldModel.js'
 import { NorthLine } from './NorthLine.js'
 import { NorthSlot } from './NorthSlot.js'
 import * as north from './NorthPanel.js'
@@ -85,6 +88,8 @@ let depot,
   passage,
   called = false,
   radioEnd = 0
+const earlyWorld = new WorldModel()
+const receiver = new WorldRadio()
 const story = new Story()
 const panel = new StoryPanel(story, sound)
 let receiptEnd = 0,
@@ -263,6 +268,7 @@ function chapterCut(destination) {
   Promise.all([assets.preloadDepot(), loadEffects()])
     .then(([, maps]) => {
       depot = new SceneDepot(renderer.env, stock, sound, maps, feedback, (v) => (shake = v), story)
+      depot.run.world = earlyWorld
       canvas.dataset.models = [...assets.loaded.keys()].sort().join(', ')
       canvas.dataset.effects = maps.filter((map) => map.image?.width).length
     })
@@ -336,6 +342,42 @@ canvas.addEventListener('webglcontextlost', (e) => {
   }
 })
 canvas.addEventListener('webglcontextrestored', () => location.reload())
+function openRadio() {
+  const world = run?.world ?? earlyWorld
+  openPanel(() =>
+    receiver.open(panel, world, run?.leg ?? 0, stock, kit, (message) => {
+      last = performance.now()
+      if (message) {
+        sound.radio()
+        feedback(message)
+        if (run) record()
+      }
+    }),
+  )
+}
+let lastReportedZone, lastParticles
+function tickWorld(dt, noisy = false) {
+  const world = run?.world ?? earlyWorld,
+    i = run?.leg ?? 0
+  const before = world.parties
+  world.advance(dt, i, noisy)
+  // Each simulation step replaces all zones together.
+  const z = world.zones[i]
+  if (z === lastReportedZone && particles === lastParticles) return
+  lastReportedZone = z
+  lastParticles = particles
+  particles.setSnowfall(z.snow)
+  if (world.parties !== before) {
+    const n = world.parties - before
+    kit.parts += n
+    feedback('北岸电台　' + world.safe + ' / ' + population + ' 人已安全　零件 +' + n)
+    if (run) record()
+  }
+  const hint = $('worldHint')
+  const msg = world.read(i).weather + ' · ' + world.safe + '/' + population + ' 人'
+  if (hint.lastElementChild.textContent !== msg) hint.lastElementChild.textContent = msg
+  hint.classList.toggle('danger', z.crowd >= 70 || z.snow >= 72)
+}
 function record() {
   return slot.record(run, feedback)
 }
@@ -425,6 +467,7 @@ function startNorth(resume = false) {
   } else {
     if (!story.ending) stock.store('water', 12)
     run = new NorthLine(stock, story.ending?.name ?? '接力', story.knock)
+    if (story.ending) run.world = earlyWorld
     run.kit = kit
   }
   displayTotal = stock.total
@@ -715,8 +758,11 @@ function choose(e) {
     if (!depot.delay) sound.releaseGate()
     updateMission()
   } else if (r.stage === 'choice' && /^(Digit|Numpad)[123]$/.test(e.code)) {
-    if (story.resolve(r, Number(e.code.at(-1)))) chapterCut('home')
-    else sound.relay(false)
+    if (story.resolve(r, Number(e.code.at(-1)))) {
+      if (r.aided) earlyWorld.event(0, 'aid')
+      if (story.ending.name === '回声') earlyWorld.event(0, 'silence')
+      chapterCut('home')
+    } else sound.relay(false)
   }
 }
 
@@ -779,7 +825,7 @@ function enter(direct = false) {
   $('pause').hidden = true
   $('hud').hidden = ['cut', 'passage', 'travel'].includes(state) || !$('decision').hidden || !!panel.screen
   paused = false
-  if (panel.screen !== 'splice') lockLook()
+  if (!pointerPanel()) lockLook()
 }
 function lockLook() {
   if (desktop) return desktop.postMessage('lock')
@@ -803,6 +849,7 @@ if (desktop) {
 $('sequel').onclick = () => enter(true)
 $('play').onclick = () => enter()
 $('resume').onclick = () => enter()
+const pointerPanel = () => panel.screen === 'splice' || panel.screen === 'world'
 let restoreLook = false
 panel.editPointer = (editing) => {
   keys.clear()
@@ -817,7 +864,7 @@ panel.editPointer = (editing) => {
 document.addEventListener('pointerlockchange', () => {
   const hadLock = locked
   locked = document.pointerLockElement === canvas
-  if (hadLock && !locked && panel.screen !== 'splice') pause()
+  if (hadLock && !locked && !pointerPanel()) pause()
 })
 window.addEventListener('blur', pause)
 document.addEventListener('visibilitychange', () => {
@@ -906,6 +953,7 @@ function interact() {
     }
     particles.absorb(item.hit, cam)
     item.collect()
+    earlyWorld.noise(0, 6)
     story.groups++
     stock.store(item.kind, item.items)
     sound.collect(story.groups)
@@ -926,7 +974,10 @@ function interact() {
       $('radio').hidden = true
       openPanel(() => panel.archive())
     }
-    if (before === 'switch' && depot.run.stage === 'run') $('radio').hidden = true
+    if (before === 'switch' && depot.run.stage === 'run') {
+      $('radio').hidden = true
+      earlyWorld.event(0, 'broadcast')
+    }
     if (!depot.run.live) depotDecision()
     else updateMission()
   } else if (state === 'room') {
@@ -978,6 +1029,14 @@ window.addEventListener('keydown', (e) => {
     }
     return
   }
+  if (panel.screen === 'world') return receiver.input(e.code)
+  if (
+    e.code === 'KeyN' &&
+    !panel.screen &&
+    !browsing &&
+    (['room', 'store', 'north'].includes(state) || (state === 'depot' && depot.run.live))
+  )
+    return openRadio()
   if (panel.screen === 'forge') return forgeKey(e.code)
   if (!panel.screen && !browsing && (combat() || state === 'room') && e.code === 'KeyK') {
     if (melee.attack) return feedback('收势后再制作')
@@ -1268,6 +1327,7 @@ function frame(now) {
   }
   if (state === 'north' && area.plow) {
     if (area.plow.onFoot) camera(dt)
+    tickWorld(dt)
     area.update(dt, player, cam, keys)
     if (!area.hearts) openPanel(() => north.down(panel, run, false))
     updateHud(dt)
@@ -1276,6 +1336,8 @@ function frame(now) {
     return
   }
   camera(dt)
+  if (['store', 'room', 'depot', 'north'].includes(state))
+    tickWorld(dt, pace === 'run' && (state === 'north' || state === 'depot'))
   if (state === 'north') {
     area.update(dt, player, cam, pace, keys.has('KeyF'), keys.has('KeyC'))
     if (area.hearts > 0 && area.task.ready) {

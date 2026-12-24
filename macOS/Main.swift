@@ -15,7 +15,7 @@ final class GameHost: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavig
   // Route only physical game controls to the local page, including their key-up.
   private let controls: [UInt16: String] = [
     0:"KeyA", 1:"KeyS", 2:"KeyD", 3:"KeyF", 4:"KeyH", 5:"KeyG", 8:"KeyC", 11:"KeyB",
-    12:"KeyQ", 13:"KeyW", 6:"KeyZ", 7:"KeyX", 9:"KeyV", 40:"KeyK", 15:"KeyR", 17:"KeyT", 37:"KeyL", 38:"KeyJ", 46:"KeyM",
+    12:"KeyQ", 13:"KeyW", 6:"KeyZ", 7:"KeyX", 9:"KeyV", 40:"KeyK", 15:"KeyR", 17:"KeyT", 37:"KeyL", 38:"KeyJ", 46:"KeyM", 45:"KeyN",
     18:"Digit1", 19:"Digit2", 20:"Digit3", 21:"Digit4", 23:"Digit5", 22:"Digit6",
     26:"Digit7", 28:"Digit8", 25:"Digit9", 83:"Numpad1", 84:"Numpad2", 85:"Numpad3",
     123:"ArrowLeft", 124:"ArrowRight", 125:"ArrowDown", 126:"ArrowUp",

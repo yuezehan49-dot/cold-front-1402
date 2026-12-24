@@ -1,3 +1,4 @@
+import { WorldModel } from './WorldModel.js'
 import { Arsenal } from './Arsenal.js'
 import { FieldOperation } from './FieldOperation.js'
 import { describe, isKnock, replyTo, tapeKnock } from './Knock.js'
@@ -385,6 +386,7 @@ export const results = [
 ]
 export class NorthLine {
   constructor(stock, opening = '接力', knock = '') {
+    this.world = new WorldModel()
     this.stock = stock
     this.kit = new Arsenal()
     this.opening = opening
@@ -549,8 +551,14 @@ export class NorthLine {
       this.digits = ''
     } else if (step.decision) {
       if (!this.choices[n - 1]?.[2]) return 'locked'
-      if (step.decision === 'share' && n === 1) this.gave = this.stock.spend(4)
-      if (step.decision === 'power') this.heat = n === 1
+      if (step.decision === 'share' && n === 1) {
+        this.gave = this.stock.spend(4)
+        if (this.gave) this.world.event(0, 'aid')
+      }
+      if (step.decision === 'power') {
+        this.heat = n === 1
+        this.world.event(this.heat ? 2 : 3, this.heat ? 'power' : 'warning')
+      }
       if (step.decision === 'final') {
         if ((this.ride || this.crossing) && this.segment !== 'cab') return 'locked'
         if (n === 4 && reply !== replyTo(this.callbackPattern)) return 'locked'
@@ -559,6 +567,7 @@ export class NorthLine {
         return 'end'
       }
     } else if (n) return 'locked'
+    if (this.alarm) this.world.event(1, 'silence')
     if (step.loot) this.stock.store(step.loot, 6)
     if (++this.step === this.map.steps.length) {
       this.step = 0
@@ -570,6 +579,7 @@ export class NorthLine {
   save(rev = Date.now()) {
     const { leg, step, letters, archives, opening, heat, gave, stock } = this
     return JSON.stringify({
+      world: this.world,
       leg,
       step,
       letters,
@@ -600,6 +610,7 @@ export class NorthLine {
         knock = '',
         ride = false,
         crossing = '',
+        world,
         checks = 0,
         claimed = 0,
         heat,
@@ -650,6 +661,7 @@ export class NorthLine {
       }
       stock.value /= 100
       return Object.assign(new NorthLine(stock, opening, knock), {
+        world: WorldModel.restore(world),
         leg,
         step,
         letters,
