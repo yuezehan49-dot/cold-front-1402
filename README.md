@@ -5,9 +5,9 @@
 <p><code>Three.js r171</code> · <code>WebGL 2</code> · <code>Web Audio</code> · <code>Vite 7</code> · <code>Swift</code> · <code>MIT</code></p>
 </div>
 
-**[在线试玩](https://yuezehan49-dot.github.io/cold-front-1402/)** · [v2.1.0 离线版](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.1.0/ColdFront.html) · [修改日志](CHANGELOG.md) · [美术与音效署名](public/models/CREDITS.txt)
+**[在线试玩](https://yuezehan49-dot.github.io/cold-front-1402/)** · [v2.2.0 离线版](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.2.0/ColdFront.html) · [Mac 版](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.2.0/ColdFront-v2.2.0-macOS-arm64.zip) · [修改日志](CHANGELOG.md) · [美术与音效署名](public/models/CREDITS.txt)
 
-## 北岸电台 · 五站动态推演
+## v2.2.0 北岸电台 · 五站动态推演
 
 探索时按 **N** 打开电台。试着选中「北岸总站」，按 **3** 预演引开尸群。看看总站能减轻多少压力，再检查广播塔会不会因此封路。按 **N** 返回不会消耗资源。
 
@@ -37,7 +37,10 @@
 
 ### 快速开始
 
-在支持 WebGL 2 的电脑浏览器中打开[游戏页面](https://yuezehan49-dot.github.io/cold-front-1402/)，等资源加载完成后点击开始。使用键盘和鼠标，无需登录。离线体验电台功能请从最新源码构建，原 v2.1.0 下载包保留原版内容。在线版和离线版的存档各自保存在本机。
+在支持 WebGL 2 的电脑浏览器中打开[游戏页面](https://yuezehan49-dot.github.io/cold-front-1402/)，等资源加载完成后点击开始。使用键盘和鼠标，无需登录。在线版、离线网页和 Mac 应用各自保存进度。
+
+- **离线网页**　下载 [ColdFront.html](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.2.0/ColdFront.html)，用支持 WebGL 2 的桌面浏览器直接打开，游戏资源已内嵌。
+- **Mac 应用**　下载 [Apple 芯片版压缩包](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.2.0/ColdFront-v2.2.0-macOS-arm64.zip)，解压后打开「末日囤货」。需要 macOS 14 或更高版本。应用采用本地签名，未经 Apple 公证，系统可能阻止首次打开。此时可直接使用离线网页。
 
 想体验磁带拼接，从第一幕开始，在 1402 接来电时选 2。想直接玩北岸五站，从标题页进入「Ⅱ 北岸来信」。
 
@@ -62,7 +65,7 @@ npm run dev
 
 ## 北岸突围
 
-[20 张实机画面](previews/北岸突围.html)　·　[Mac 构建脚本](macOS/build.sh)　·　[v2.1.0 离线版](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.1.0/ColdFront.html)
+[20 张实机画面](previews/北岸突围.html)　·　[Mac 构建脚本](macOS/build.sh)　·　[v2.2.0 离线版](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.2.0/ColdFront.html)
 
 从标题页选「Ⅱ 北岸来信」能直接进入十二楼。想保留已有进度请选择「继续北岸来信」。新开局第一次查完值班台名册，才会覆盖旧进度。
 
@@ -94,7 +97,7 @@ npm run dev
 
 ## 冬装与广播体
 
-[九名感染者实机对比](previews/冬装与广播体.html)　·　[v2.1.0 离线版](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.1.0/ColdFront.html)　·　[Mac 构建脚本](macOS/build.sh)　·　[重建模型](tools/infected/README.md)　·　[素材署名](public/models/CREDITS.txt)
+[九名感染者实机对比](previews/冬装与广播体.html)　·　[v2.2.0 离线版](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.2.0/ColdFront.html)　·　[Mac 构建脚本](macOS/build.sh)　·　[重建模型](tools/infected/README.md)　·　[素材署名](public/models/CREDITS.txt)
 
 - **看模型**　在标题页打开「感染者图鉴」。数字 1 到 9 切换角色，左右拖动旋转，滚轮缩放，空格依次看行走或爬行、攻击、受击和待机。按 9 转到背面可看清 BX-17 广播机的双喇叭和红灯。
 - **终站第二波**　冻核清道夫每 7 秒发出一次干扰脉冲。把它引到雷达上的橙色火桶 2.5 米内，融冰后趁它僵直绕背，按 Z 或鼠标右键重击。第一次成功的背后重击造成三倍伤害并永久切断本场广播。初始短棍也能完成。医务点留下 4 件物资，陈砚会将这次僵直从 4.5 秒延长到 6.5 秒。
@@ -108,7 +111,7 @@ npm run dev
 
 ## 近战与北岸五站
 
-[2.0 存档 · 八人造型对比、战斗实机和丧尸声音试听](previews/近战与北岸五站.html)　·　[v2.1.0 离线版](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.1.0/ColdFront.html)　·　[Mac 构建脚本](macOS/build.sh)
+[2.0 存档 · 八人造型对比、战斗实机和丧尸声音试听](previews/近战与北岸五站.html)　·　[v2.2.0 离线版](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.2.0/ColdFront.html)　·　[Mac 构建脚本](macOS/build.sh)
 
 - **统一交互**　对准可交互对象按 F。拾取、调查、开门、进出监控、合闸、撤离和失败重试共用这一键。调频与压力锁定也可按 F 确认（空格 / Enter 亦可）。安全屋完成准备后，视线离开交互物按 F 可接听、下楼或在结局后进入续章。
 - **近战**　在 B1 和北岸按鼠标左键轻击，右键或 Z 重击。面朝目标，等左下角挥击条回满再出手。受击会打断丧尸蓄力，墙和未开启的隔离门能阻挡攻击。未锁定鼠标的网页支持左键拖动转向，单击挥击。
@@ -119,7 +122,7 @@ npm run dev
 
 ## 北岸来信玩法与存档
 
-[Mac 构建脚本](macOS/build.sh)　·　[离线网页](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.1.0/ColdFront.html)　·　[旧版截图存档（1.7）](previews/北岸来信.html)　·　[第二幕剧本及分支攻略](剧情/北岸来信.md)
+[Mac 构建脚本](macOS/build.sh)　·　[离线网页](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.2.0/ColdFront.html)　·　[旧版截图存档（1.7）](previews/北岸来信.html)　·　[第二幕剧本及分支攻略](剧情/北岸来信.md)
 
 第八天，十二楼的点名册多了一个失联者。写的是你的名字，标的是六天后的日期。五站共 30 个剧情节点、五封可选来信、五份残卷和**四种终章结局**。部分线索在移动时自动收到。
 

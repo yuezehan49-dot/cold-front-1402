@@ -1,6 +1,8 @@
 # 版本日志
 
-## 2026 年 12 月 24 日 · 北岸电台与动态世界
+## v2.2.0 · 北岸电台与动态世界
+
+2026 年 12 月 24 日 · [离线网页](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.2.0/ColdFront.html) · [Mac 版](https://github.com/yuezehan49-dot/cold-front-1402/releases/download/v2.2.0/ColdFront-v2.2.0-macOS-arm64.zip) · [对比 v2.1.0](https://github.com/yuezehan49-dot/cold-front-1402/compare/v2.1.0...v2.2.0)
 
 [在线试玩](https://yuezehan49-dot.github.io/cold-front-1402/) · [电台实机画面](previews/北岸突围/world.png)
 
@@ -10,7 +12,7 @@
 - 第一幕接续第二幕时保留世界状态，第二幕检查点保存指令倒计时与各站状态。兼容原有存档。
 - 新增 10 项自动测试，覆盖 60 组预测对照、一小时模拟、资源扣除、指令冲突和存档兼容。共 85 项测试通过，Mac 版通过离屏 WebKit 验收。
 
-本次更新适用于在线版和最新源码构建。下方的 v2.1.0 下载包保留原版内容。
+Mac 应用适用于搭载 Apple 芯片、运行 macOS 14 或更高版本的电脑。应用采用本地签名，未经 Apple 公证。单文件网页可在支持 WebGL 2 的桌面浏览器中离线游玩。
 
 ## v2.1.0 · 北岸突围与磁带拼接
 
